@@ -3,12 +3,12 @@
 # file inputs, as in sala's paperclip menu), taps each input and records which Android screen opens:
 #   "photos and videos" (accept="image/*,video/*" multiple)  must open the Photo Picker (the media provider's PhotoPickerActivity);
 #   "files and camera"  (no accept, multiple)                must open the documents chooser (system chooser listing the camera, then DocumentsUI).
-# A second check (BAR=off skips it) loads a throwaway sala-web test page and checks the top bar at 360 and 320 dp (see the README, "Bar check").
+# A second check (BAR=off skips it) loads a throwaway sala-web test page and checks the top bar at 360 and 320 dp (see docs/emulator-check.md, "Bar check").
 # A third check (BOARD=off skips it) taps two plain links of the test page: the board (https://stackshot.example.test/) must stay in the app (no browser in
 # front, no browser task), the control (https://example.org/) must leave it for a browser. The board tap is the board item's regression test.
-# A fourth check (RETRY=off skips it) launches with a first page that cannot load and taps the failed-start screen's retry button (see the README, "Failed start").
+# A fourth check (RETRY=off skips it) launches with a first page that cannot load and taps the failed-start screen's retry button (see docs/emulator-check.md, "Failed start check").
 # A fifth check (TAP=off skips it, scripts/tap-check.sh) taps a notification with the app open, in the background, stopped by the system and closed: the item
-# must show with no chat screen in between, and Back must land on the chat (see the README, "Tap check").
+# must show with no chat screen in between, and Back must land on the chat (see docs/emulator-check.md, "Tap check").
 # Prints PASS/FAIL lines; exit 0 only when every check passed. Screenshots, uiautomator dumps and the emulator log go to SHOTS_DIR.
 # Every FAIL line also saves, as SHOTS_DIR/fail-N-*: the line, the screen, the emulator's logcat and the check servers' logs, with secret values masked.
 #
