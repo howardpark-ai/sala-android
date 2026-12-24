@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- only the zip made when the share button is tapped, and the sala screen's camera photos; the run folders themselves are never reachable from outside -->
+<paths>
+    <cache-path
+        name="share"
+        path="share/" />
+    <cache-path
+        name="camera"
+        path="camera/" />
+</paths>

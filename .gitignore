@@ -1,0 +1,12 @@
+.gradle/
+.kotlin/
+build/
+app/build/
+out/
+local.properties
+*.apk
+# the signing key lives on the build machine, outside any repo; these names are listed so that a stray copy is never committed
+*.jks
+*.keystore
+*.p12
+password

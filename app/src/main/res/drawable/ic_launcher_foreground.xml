@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Everything stays inside the safe zone, the circle of radius 33 around (54, 54). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- sala's ">_" in the web icon's own 32-unit coordinates, its centre (16.5, 16.5) moved to (54, 54) -->
+    <group
+        android:scaleX="2.1"
+        android:scaleY="2.1"
+        android:translateX="19.35"
+        android:translateY="19.35">
+        <path
+            android:pathData="M9,11L15,16L9,21M18,22L24,22"
+            android:strokeColor="#FFF0A06A"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="4" />
+    </group>
+    <!-- the badge, top right where the glyph leaves room: radius 12 around (68.5, 39.5) -->
+    <path
+        android:fillColor="#FF2EAF5D"
+        android:pathData="M68.5,27.5a12,12 0,1 1,0 24a12,12 0,1 1,0 -24z" />
+    <!-- the handset of ic_call, its centre (12, 12) on the badge's -->
+    <group
+        android:scaleX="0.75"
+        android:scaleY="0.75"
+        android:translateX="59.5"
+        android:translateY="30.5">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z" />
+    </group>
+</vector>

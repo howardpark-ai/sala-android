@@ -1,0 +1,61 @@
+# Runner: a pull request from a branch of this repository runs on the self-hosted android-emulator runner; everything else, forks first of all,
+# runs on GitHub's ubuntu-latest (scripts/runner-routing-test.py). If a self-hosted job sits queued, check the runner is online (Settings > Actions > Runners).
+name: android-emulator-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: android-emulator-check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  emulator-check:
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && fromJSON('["self-hosted","android-emulator"]') || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test the runner routing
+        run: python3 scripts/runner-routing-test.py
+      - name: Enable KVM
+        if: runner.environment == 'github-hosted'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install the Android SDK packages
+        if: runner.environment == 'github-hosted'
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          sdkmanager=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          yes | "$sdkmanager" --licenses > /dev/null
+          "$sdkmanager" --install platform-tools emulator 'platforms;android-37.0' 'build-tools;36.0.0' \
+            'system-images;android-37.0;google_apis_playstore;x86_64' > /dev/null
+      - uses: astral-sh/setup-uv@v5
+        if: runner.environment == 'github-hosted'
+        with:
+          python-version: '3.14'
+          enable-cache: false
+      - name: Test the port claim
+        run: bash scripts/emulator-check-test.sh
+      - name: Run the emulator check
+        run: bash scripts/emulator-check.sh
+      - name: Take the home folder out of the emulator log
+        if: always()
+        run: if [ -f out/shots/emulator.log ]; then sed -i "s#$HOME#~#g" out/shots/emulator.log; fi
+      - name: Upload screenshots and dumps
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-check-shots
+          path: out/shots
+          retention-days: 7
+          if-no-files-found: warn

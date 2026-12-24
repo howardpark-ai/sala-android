@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- the call's notification, and sala's messages -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- For the sala web screen (package sala) only: the call classes import nothing that opens a connection, which CallClassesOpenNoNetworkTest checks. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The UnifiedPush connector (sala's notifications) declares it and needs it: its receiver holds a wake lock while it hands a message to
+         the app, so a sleeping phone does not drop back to sleep first. Without it that receiver throws and no notification shows. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- The app's own update (sala package, AppUpdater): hands the downloaded APK to the PackageInstaller. Android asks the user once to allow it for this app;
+         the install itself still needs the user's tap on the system's Install screen. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- Never in this app, whatever a library asks for. scripts/build.sh checks the built APK against the exact list above (nine permissions). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <!-- Play services' sign-in library merges these two for passkey and biometric prompts; "Sign in with Google" needs neither. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove" />
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
+    <!-- core-telecom declares these two. Without BLUETOOTH_CONNECT it only loses the names of the connected Bluetooth devices; the
+         system still routes the call to the car. MODIFY_AUDIO_SETTINGS serves its call-silence extension, which this app does not use. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" tools:node="remove" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" tools:node="remove" />
+    <!-- androidx.core's private permission for broadcast receivers registered at run time; this app registers none. -->
+    <permission
+        android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        tools:node="remove" />
+    <uses-permission
+        android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        tools:node="remove" />
+
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="true" />
+
+    <!-- visibility of the system's speech recognizer and speech engine (Android 11+) -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <!-- the browser's Custom Tabs service: the sign-in asks whether it takes Auth Tab -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+    </queries>
+
+    <!-- SalaApp uploads the finished calls' records to the sala server. -->
+    <application
+        android:name=".sala.SalaApp"
+        android:allowBackup="false"
+        android:enableOnBackInvokedCallback="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="false">
+
+        <!-- The launcher: sala in a WebView. singleTask: one instance whatever starts it. The browser sign-in's answer reaches it two ways: the Auth Tab's
+             result (no filter needed) and, where the browser has no Auth Tab, the VIEW filter below. The Back button is handled in onBackPressed (WebView
+             history); predictive back would bypass it (the application turns it off). -->
+        <activity
+            android:name=".sala.SalaActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- The browser sign-in's redirect hp.ops.calltest.trial://signin?code=..&state=.. (the server's default scheme). Anyone can send this
+                 intent: the app acts only while a sign-in it started is open and the state matches, and the code is of use only with the verifier
+                 kept in memory here (BrowserSignIn). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="hp.ops.calltest.trial" android:host="signin" />
+            </intent-filter>
+            <!-- A board link tapped outside the app (Slack, mail): Android App Links, verified against
+                 https://<board host>/.well-known/assetlinks.json. Only the three boards' item and canvas paths, and "/" for the
+                 ?item= form (before Android 15 a filter cannot match a query, so every query on "/" comes here); the sign-in pages
+                 (/ui/login, /authorize, /consent) never open the app. What an address opens: SalaLogic.outsidePage. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="${boardHost}" />
+                <data android:path="/" />
+                <data android:pathPrefix="/${board1}/items/" />
+                <data android:pathPrefix="/${board1}/canvas/" />
+                <data android:pathPrefix="/${board2}/items/" />
+                <data android:pathPrefix="/${board2}/canvas/" />
+                <data android:pathPrefix="/${board3}/items/" />
+                <data android:pathPrefix="/${board3}/canvas/" />
+            </intent-filter>
+        </activity>
+
+        <!-- The call screen: opened by the call notification and by the page's call request (sala bridge). Not exported, no launcher entry.
+             singleTop: the notification's intent reaches a screen that is already on top instead of stacking another. -->
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:exported="false"
+            android:launchMode="singleTop" />
+
+        <service
+            android:name=".CallService"
+            android:exported="false"
+            android:foregroundServiceType="phoneCall|microphone" />
+
+        <!-- Where the UnifiedPush connector delivers sala's push messages. Only this app can bind it. The components that receive from Google's
+             push service come with the two UnifiedPush libraries. -->
+        <service
+            android:name=".sala.SalaPushService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="org.unifiedpush.android.connector.PUSH_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- The PackageInstaller's answer to the app's own update session. Only the system's PendingIntent reaches it. -->
+        <receiver
+            android:name=".sala.UpdateResultReceiver"
+            android:exported="false" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>
