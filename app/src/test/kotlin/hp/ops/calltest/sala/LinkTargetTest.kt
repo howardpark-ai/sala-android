@@ -124,6 +124,18 @@ class LinkTargetTest : WithWords() {
     }
 
     @Test
+    fun aTapOnAShellLinkOpensTheShellsPageOnTheAppsAddress() {
+        assertEquals("$app/sessions/terminal?arg=demo-shell", SalaLogic.chatLinkPage("$web/sessions/terminal?arg=demo-shell"))
+        for (url in listOf(
+            "$app/sessions/terminal?arg=demo-shell", "$web/sessions/terminal/x", "$web/sessions/tty/?arg=demo-shell", "$web/terminal?arg=demo-shell",
+            "http://stackshot.example.test/sessions/terminal?arg=demo-shell", "https://evil.example/sessions/terminal?arg=demo-shell",
+            "https://u@stackshot.example.test/sessions/terminal?arg=demo-shell",
+        )) {
+            assertNull(url, SalaLogic.chatLinkPage(url))
+        }
+    }
+
+    @Test
     fun aTapInTheChatIsRemappedOnlyFromTheBoardsBrowserHost() {
         assertEquals("$app/?item=alpha/5", SalaLogic.chatLinkPage("$web/alpha/items/5"))
         assertEquals("$app/?item=alpha/5", SalaLogic.chatLinkPage("$web/?item=alpha/5"))
