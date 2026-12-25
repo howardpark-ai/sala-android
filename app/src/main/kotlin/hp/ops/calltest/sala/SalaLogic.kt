@@ -115,7 +115,14 @@ object SalaLogic {
     private fun onBoardHost(url: String?) = boardAddress(url)?.host.equals(BOARD_HOST, ignoreCase = true)
 
     /** A link tapped inside the app: only one to the board's browser host, where the app has no session, is opened on the app's address instead. */
-    fun chatLinkPage(url: String?): String? = boardPage(url)?.takeIf { onBoardHost(url) }
+    fun chatLinkPage(url: String?): String? = if (onBoardHost(url)) boardPage(url) ?: shellPage(url) else null
+
+    /** The Shell's full-size page (`/sessions/terminal?arg=<session>`, a board step's link) on [APP_HOST]; the server decides who may see it. */
+    private fun shellPage(url: String?): String? {
+        val uri = boardAddress(url) ?: return null
+        if (uri.rawPath != "/sessions/terminal") return null
+        return HOME_URL + uri.rawPath + uri.rawQuery?.let { "?$it" }.orEmpty()
+    }
 
     /**
      * A link tapped outside the app. The manifest also hands over what is under an item or canvas path and every query on `/`, so an address of the
