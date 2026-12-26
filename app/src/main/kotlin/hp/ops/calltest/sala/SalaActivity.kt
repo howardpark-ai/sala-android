@@ -65,6 +65,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingExcept
 import hp.ops.calltest.BuildConfig
 import hp.ops.calltest.MainActivity
 import hp.ops.calltest.R
+import hp.ops.calltest.core.Logs
 import hp.ops.calltest.core.Words
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -600,7 +601,7 @@ class SalaActivity : Activity() {
     private lateinit var coverScreen: View // over the old page from a tap until the tapped page is on the screen
     private val cover = TapCover()
     private val coverTimeout = Runnable {
-        event("tap: ${SalaLogic.redact(cover.awaits ?: "")} did not show in ${SalaLogic.COVER_TIMEOUT_MS / 1000} s, the loading screen comes down")
+        event("tap: ${Logs.redact(cover.awaits ?: "")} did not show in ${SalaLogic.COVER_TIMEOUT_MS / 1000} s, the loading screen comes down")
         coverScreen.visibility = View.GONE // still waited for: when it shows it counts as the tapped page, and Back still goes to the chat
     }
     private var opened: OpenedPage? = null // the page a tap or link opened: Back from it goes to the chat
@@ -688,7 +689,7 @@ class SalaActivity : Activity() {
 
     private fun onBridgeMessage(data: String?, origin: String, isMainFrame: Boolean, answer: (String) -> Unit) {
         if (!SalaBridge.senderAllowed(origin, isMainFrame)) {
-            event("bridge: ignored a message from ${SalaLogic.redact(origin)} (main frame: $isMainFrame)")
+            event("bridge: ignored a message from ${Logs.redact(origin)} (main frame: $isMainFrame)")
             return
         }
         fun tell(id: Int, error: SalaBridge.PushError? = null) {
@@ -1007,7 +1008,7 @@ class SalaActivity : Activity() {
 
     /** The WebView was sent to a web sign-in page (an expired session): the native sign-in runs instead of Google's blocked page. */
     private fun onSignInPage(url: String) {
-        event("sign-in page blocked: ${SalaLogic.redact(url)}")
+        event("sign-in page blocked: ${Logs.redact(url)}")
         lowerCover()
         if (SalaLogic.onSignInRequired(signedOut()) == SalaLogic.Start.SHOW_SIGNED_OUT) return showSignedOut()
         when (NativeSignIn.decideOnSignInPage(signInRunning || switching || BrowserSignIn.isOpen(pending, System.currentTimeMillis()), lastSignInOkAt, System.currentTimeMillis())) {
@@ -1043,10 +1044,10 @@ class SalaActivity : Activity() {
             if (request.isRedirect) lowerCover() // the load ends here, the address goes outside
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                event("opened outside: ${SalaLogic.redact(url)}")
+                event("opened outside: ${Logs.redact(url)}")
             } catch (e: Exception) {
                 // the exception text of a failed VIEW intent carries the full address, so only its class is printed
-                event("could not open outside: ${SalaLogic.redact(url)} (${e.javaClass.simpleName})")
+                event("could not open outside: ${Logs.redact(url)} (${e.javaClass.simpleName})")
             }
             return true
         }
@@ -1089,7 +1090,7 @@ class SalaActivity : Activity() {
                 view.clearHistory()
             }
             if (signIn == "no") hideSignInButtonIfNotAllowed() // a page that loaded without a sign-in redirect
-            event("loaded ${SalaLogic.redact(address)}")
+            event("loaded ${Logs.redact(address)}")
         }
 
         override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
@@ -1305,14 +1306,14 @@ class SalaActivity : Activity() {
 
     private fun event(text: String) {
         // same text as the probe bar, which never holds an ID token, nonce or cookie value: `adb logcat -s SalaApp` shows the whole trail
-        Log.i("SalaApp", text)
+        Log.i(Logs.SALA, text)
         lines.add(clock.format(Date()) + " " + text)
         while (lines.size > 200) lines.removeAt(0)
         render()
     }
 
     private fun report(all: Boolean): String {
-        val head = "address: ${SalaLogic.redact(address)}\ntitle: $title\nmain-frame HTTP status: $status\nwebview: $version\nsign-in or blocked page: $signIn\nnative sign-in: $signInStatus\n"
+        val head = "address: ${Logs.redact(address)}\ntitle: $title\nmain-frame HTTP status: $status\nwebview: $version\nsign-in or blocked page: $signIn\nnative sign-in: $signInStatus\n"
         return head + (if (all) lines else lines.takeLast(8)).joinToString("\n")
     }
 

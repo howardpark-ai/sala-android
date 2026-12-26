@@ -4,6 +4,7 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialUnknownException
 import androidx.credentials.exceptions.NoCredentialException
 import com.sun.net.httpserver.HttpServer
+import hp.ops.calltest.core.Logs
 import hp.ops.calltest.core.WithWords
 import java.io.IOException
 import java.net.InetAddress
@@ -172,7 +173,7 @@ class NativeSignInTest : WithWords() {
         val lines = listOf(
             NativeSignIn.Log.nonceRequested(), NativeSignIn.Log.chooserOpened(), NativeSignIn.Log.tokenReceived(),
             NativeSignIn.Log.cookiesSet(cookies), NativeSignIn.Log.notTaken(),
-        ) + failures.map { NativeSignIn.Log.failed(it) } + SalaLogic.redact("https://sala-app.example.test/app-signin/google?id_token=$token&nonce=$nonce")
+        ) + failures.map { NativeSignIn.Log.failed(it) } + Logs.redact("https://sala-app.example.test/app-signin/google?id_token=$token&nonce=$nonce")
         for (line in lines) for (secret in listOf(cookieValue, token, nonce)) assertFalse("$line holds a secret", secret in line)
         assertEquals("sign-in: server accepted, session cookie set (__Host-sala_app)", NativeSignIn.Log.cookiesSet(cookies))
     }

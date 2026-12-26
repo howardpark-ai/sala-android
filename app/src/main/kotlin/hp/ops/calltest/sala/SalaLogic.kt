@@ -263,29 +263,6 @@ object SalaLogic {
         return uri.scheme == "https" && uri.host?.lowercase() in SALA_HOSTS && (uri.port == -1 || uri.port == 443)
     }
 
-    /**
-     * [url] without its query and fragment (and without any user:password part), for the probe text and report.
-     * A `?…` marker is appended only when a query existed. Never throws: malformed text is cut at the first `?` or `#`.
-     */
-    fun redact(url: String): String {
-        val cut = url.indexOfFirst { it == '?' || it == '#' }
-        if (cut < 0) return hideSignInParams(stripUserInfo(url))
-        val hadQuery = url[cut] == '?'
-        return hideSignInParams(stripUserInfo(url.substring(0, cut))) + if (hadQuery) "?…" else ""
-    }
-
-    /** Sign-in addresses (/app-signin/) also lose id_token, nonce, code and state values that sit where no query starts (malformed text). */
-    private fun hideSignInParams(base: String): String =
-        if ("/app-signin/" in base) base.replace(Regex("(?i)([&;])(id_token|nonce|code|state)=[^&;]*"), "$1$2=…") else base
-
-    private fun stripUserInfo(base: String): String {
-        val start = base.indexOf("://").let { if (it < 0) return base else it + 3 }
-        val end = base.indexOf('/', start).let { if (it < 0) base.length else it }
-        val at = base.substring(start, end).lastIndexOf('@')
-        val rest = if (at < 0) base else base.substring(0, start) + base.substring(start + at + 1)
-        return rest.replace(Regex("^(https://[^/]*):443(?=/|$)"), "$1").replace(Regex("^(http://[^/]*):80(?=/|$)"), "$1")
-    }
-
     /** The Chrome version of a WebView user agent string, or null. */
     fun chromeVersion(userAgent: String?): String? = Regex("Chrome/([0-9.]+)").find(userAgent ?: "")?.groupValues?.get(1)
 

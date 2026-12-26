@@ -7,6 +7,7 @@ import android.util.Log
 import android.webkit.CookieManager
 import hp.ops.calltest.CallHub
 import hp.ops.calltest.CallState
+import hp.ops.calltest.core.Logs
 import hp.ops.calltest.core.RunStore
 import hp.ops.calltest.core.Words
 import hp.ops.calltest.runStore
@@ -65,6 +66,6 @@ class SalaApp : Application() {
     }
 
     private companion object {
-        const val TAG = "SalaUpload"
+        const val TAG = Logs.UPLOAD
     }
 }

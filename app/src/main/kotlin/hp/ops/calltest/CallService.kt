@@ -15,6 +15,7 @@ import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
 import androidx.core.app.ServiceCompat
+import hp.ops.calltest.core.Logs
 import hp.ops.calltest.core.Words
 
 /** The foreground service (phone call and microphone) that owns the test call while the screen is off. */
@@ -107,7 +108,7 @@ class CallService : Service() {
     }
 
     companion object {
-        const val TAG = "CallTest"
+        const val TAG = Logs.CALL
         private const val CHANNEL = "call"
         private const val NOTIFICATION_ID = 1
         private const val ACTION_START = "hp.ops.calltest.START"
