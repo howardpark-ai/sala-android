@@ -1,6 +1,5 @@
 package ai.salamander.app.screen
 
-import ai.salamander.app.BuildConfig
 import ai.salamander.app.signin.BrowserSignIn
 import java.io.InputStream
 import java.net.URI
@@ -8,13 +7,8 @@ import java.net.URISyntaxException
 
 /** The pure rules of the sala web screen (no Android classes, so the JVM tests run them). */
 object SalaLogic {
-    /**
-     * The app-only board address (one address, one sign-in): no Cloudflare Access in front. The app signs in, updates, uploads and
-     * unsubscribes here, so its sala cookie lives on this host; the board answers a visit with that cookie by its own session, so the Board tab needs no
-     * Google sign-in of its own.
-     */
-    const val APP_HOST = "board-app.${BuildConfig.DOMAIN}"
-    const val HOME_URL = "https://$APP_HOST"
+    /** The root of the app's board address ([Hosts.APP_HOST]). */
+    const val HOME_URL = "https://${Hosts.APP_HOST}"
 
     /**
      * The page the app opens first (after a launch, after a sign-in, with no tapped notification): sala's chat. The host's root ([HOME_URL]) is the
@@ -63,8 +57,7 @@ object SalaLogic {
 
     // ---- links to a board item or canvas
 
-    /** The boards whose addresses the app takes from a link; the manifest's https filter lists the same three. */
-    private const val BOARDS = BuildConfig.BOARDS
+    private val BOARDS = Hosts.BOARDS.joinToString("|")
     private const val ITEM = "[a-z]?[1-9][0-9]{0,8}|board-tmp-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?-[1-9][0-9]{0,8}"
     private const val CANVAS = "[1-9][0-9]{0,9}"
     private const val VERSION = "[0-9]{8}T[0-9]{6}\\.[0-9]{6}Z"
@@ -80,14 +73,16 @@ object SalaLogic {
     private fun boardAddress(url: String?): URI? {
         val uri = try { URI(url ?: return null) } catch (_: URISyntaxException) { return null }
         val host = uri.host?.lowercase()
-        val ours = uri.scheme.equals("https", ignoreCase = true) && (host == BOARD_HOST || host == APP_HOST) && uri.rawUserInfo == null
+        val ours = uri.scheme.equals("https", ignoreCase = true) &&
+            (host == Hosts.BOARD_HOST || host == Hosts.APP_HOST) &&
+            uri.rawUserInfo == null
         return uri.takeIf { ours && (it.port == -1 || it.port == 443) }
     }
 
     /**
      * The app's page for a board item or canvas address, null for anything else. Both link forms are taken (`/<board>/items/<n>` and
      * `/?item=<board>/<n>`, and the two for a canvas), a trailing slash and further query parameters included; the result is always the `/?` form
-     * on [APP_HOST], built from the matched parts only.
+     * on [Hosts.APP_HOST], built from the matched parts only.
      */
     fun boardPage(url: String?): String? {
         val uri = boardAddress(url) ?: return null
@@ -113,12 +108,13 @@ object SalaLogic {
     private fun canvasAddress(board: String, number: String, version: String) =
         "$HOME_URL/?board=$board&canvas=$number" + if (version.isEmpty()) "" else "&v=$version"
 
-    private fun onBoardHost(url: String?) = boardAddress(url)?.host.equals(BOARD_HOST, ignoreCase = true)
+    private fun onBoardHost(url: String?) =
+        boardAddress(url)?.host.equals(Hosts.BOARD_HOST, ignoreCase = true)
 
     /** A link tapped inside the app: only one to the board's browser host, where the app has no session, is opened on the app's address instead. */
     fun chatLinkPage(url: String?): String? = if (onBoardHost(url)) boardPage(url) ?: shellPage(url) else null
 
-    /** The Shell's full-size page (`/sessions/terminal?arg=<session>`, a board step's link) on [APP_HOST]; the server decides who may see it. */
+    /** The Shell's full-size page (`/sessions/terminal?arg=<session>`, a board step's link) on [Hosts.APP_HOST]; the server decides who may see it. */
     private fun shellPage(url: String?): String? {
         val uri = boardAddress(url) ?: return null
         if (uri.rawPath != "/sessions/terminal") return null
@@ -133,7 +129,8 @@ object SalaLogic {
         boardPage(url)?.let { return it }
         if (!onBoardHost(url)) return null
         val under = UNDER_PATH.matchEntire(boardAddress(url)?.rawPath.orEmpty())
-        return under?.let { boardPage("https://$BOARD_HOST/${it.groupValues[1]}") } ?: "$HOME_URL/"
+        val page = under?.let { boardPage("https://${Hosts.BOARD_HOST}/${it.groupValues[1]}") }
+        return page ?: "$HOME_URL/"
     }
 
     enum class SignInGate { SIGNED_OUT, WAIT_WITH_BUTTON, START }
@@ -170,19 +167,6 @@ object SalaLogic {
 
     /** An HTTP status from this one up on the main frame is a failed load; a 4xx (a 404 included) is a page the server chose to answer, and it is shown. */
     const val SERVER_ERROR_FROM = 500
-
-    /** Sala's own app-only address. Its pages stay in the app and keep the native bridge; nothing is sent to it any more. */
-    const val SALA_HOST = "sala-app.${BuildConfig.DOMAIN}"
-
-    /** The hosts whose pages are sala pages: they open in the app and get the native bridge (see [isSalaOrigin]). */
-    val SALA_HOSTS: Set<String> = setOf(APP_HOST, SALA_HOST)
-
-    /** The browser address (behind Cloudflare Access). The app never loads it; a link to it is external, its /oauth2/ paths count as sign-in. */
-    const val BROWSER_HOST = "sala.${BuildConfig.DOMAIN}"
-    /** The board's browser address (behind Google-only Cloudflare Access): its pages open in the app's WebView but get no native bridge (it is not a sala origin, see [isSalaOrigin]). */
-    const val BOARD_HOST = "stackshot.${BuildConfig.DOMAIN}"
-    const val GOOGLE_SIGN_IN_HOST = "accounts.google.com"
-    const val ACCESS_HOST_SUFFIX = ".cloudflareaccess.com"
 
     /** The image types the keyboard is told this editor accepts. */
     val MIME_TYPES: Array<String> = arrayOf("image/png", "image/jpeg", "image/gif", "image/webp")
@@ -224,7 +208,8 @@ object SalaLogic {
     /** True when [url] stays in the app's WebView: https on the sala host or the board host. Sign-in hosts never load here (see [isSignInNavigation]). */
     fun staysInApp(url: String?): Boolean {
         val uri = try { URI(url ?: return false) } catch (_: Exception) { return false }
-        return uri.scheme == "https" && uri.host?.lowercase().let { it in SALA_HOSTS || it == BOARD_HOST }
+        val host = uri.host?.lowercase()
+        return uri.scheme == "https" && (host in Hosts.SALA_HOSTS || host == Hosts.BOARD_HOST)
     }
 
     /**
@@ -239,8 +224,10 @@ object SalaLogic {
             looseParts(url) // java.net.URI refuses `|`, `{` and the like; such an address must still count as sign-in, never go to ACTION_VIEW
         }
         if (host == null) return false
-        if (host == GOOGLE_SIGN_IN_HOST || host.endsWith(ACCESS_HOST_SUFFIX)) return true
-        return scheme == "https" && (host == SALA_HOST || host == BROWSER_HOST) && path.startsWith("/oauth2/")
+        if (host == Hosts.GOOGLE_SIGN_IN_HOST) return true
+        if (host.endsWith(Hosts.ACCESS_HOST_SUFFIX)) return true
+        val ourSignIn = host == Hosts.SALA_HOST || host == Hosts.BROWSER_HOST
+        return scheme == "https" && ourSignIn && path.startsWith("/oauth2/")
     }
 
     /** Scheme, lower-case host and path of `scheme://[user@]host[:port]/path?query#fragment` without java.net.URI's character rules; host null when there is no authority. */
@@ -256,12 +243,13 @@ object SalaLogic {
         return Triple(url.substring(0, sep).lowercase(), host.ifEmpty { null }, path)
     }
 
-    private val ORIGINS_JS = SALA_HOSTS.joinToString(",", "[", "]") { "\"https://$it\"" }
+    private val ORIGINS_JS = Hosts.SALA_HOSTS.joinToString(",", "[", "]") { "\"https://$it\"" }
 
-    /** True for an address on a sala origin itself (https, one of [SALA_HOSTS], default port). */
+    /** True for an address on a sala origin itself (https, one of [Hosts.SALA_HOSTS], default port). */
     fun isSalaOrigin(url: String?): Boolean {
         val uri = try { URI(url ?: return false) } catch (_: Exception) { return false }
-        return uri.scheme == "https" && uri.host?.lowercase() in SALA_HOSTS && (uri.port == -1 || uri.port == 443)
+        return uri.scheme == "https" && uri.host?.lowercase() in Hosts.SALA_HOSTS &&
+            (uri.port == -1 || uri.port == 443)
     }
 
     /** The Chrome version of a WebView user agent string, or null. */

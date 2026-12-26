@@ -1,6 +1,5 @@
 package ai.salamander.app.screen
 
-import ai.salamander.app.BuildConfig
 import ai.salamander.app.core.WithWords
 import ai.salamander.app.push.SalaNotice
 import org.junit.Assert.assertEquals
@@ -15,7 +14,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 class LinkTargetTest : WithWords() {
     private val web = "https://stackshot.example.test"
     private val app = "https://board-app.example.test"
-    private val boards = listOf("alpha", "beta-dev", "gamma-team")
+    private val boards = Hosts.BOARDS
     private val version = "20261222T090000.123456Z"
 
     @Test
@@ -237,8 +236,11 @@ class LinkTargetTest : WithWords() {
     @Test
     fun theManifestOffersTheBoardsItemAddressesAndNoSignInPage() {
         // the source manifest with its placeholders filled as app/build.gradle.kts fills them
-        var source = File("src/main/AndroidManifest.xml").readText().replace("\${boardHost}", "stackshot.${BuildConfig.DOMAIN}")
-        BuildConfig.BOARDS.split('|').forEachIndexed { index, board -> source = source.replace("\${board${index + 1}}", board) }
+        var source = File("src/main/AndroidManifest.xml").readText()
+            .replace("\${boardHost}", Hosts.BOARD_HOST)
+        boards.forEachIndexed { index, board ->
+            source = source.replace("\${board${index + 1}}", board)
+        }
         val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(source.byteInputStream())
         val filters = doc.getElementsByTagName("intent-filter").let { list -> (0 until list.length).map { list.item(it) as Element } }
         fun Element.values(tag: String, attribute: String): List<String> =
@@ -254,7 +256,7 @@ class LinkTargetTest : WithWords() {
             filter.values("category", "android:name").toSet(),
         )
         assertEquals(listOf("https"), filter.values("data", "android:scheme"))
-        assertEquals(listOf(SalaLogic.BOARD_HOST), filter.values("data", "android:host"))
+        assertEquals(listOf(Hosts.BOARD_HOST), filter.values("data", "android:host"))
         val exact = filter.values("data", "android:path")
         val prefixes = filter.values("data", "android:pathPrefix")
         assertEquals(listOf("/"), exact)

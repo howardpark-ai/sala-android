@@ -1,5 +1,6 @@
 package ai.salamander.app.push
 
+import ai.salamander.app.screen.Hosts
 import ai.salamander.app.screen.SalaLogic
 import org.json.JSONException
 import org.json.JSONObject
@@ -54,8 +55,10 @@ data class SalaNotice(
             val full = try { URI(SalaLogic.HOME_URL + "/").resolve(url) } catch (_: IllegalArgumentException) { return SalaLogic.START_URL }
             if (url.isEmpty() || full.scheme != "https" || full.host == null) return SalaLogic.START_URL
             // the board's browser address is behind Cloudflare Access: the same page on the app's board address is served by the app's own session
-            val browserBoard = full.host.lowercase() == SalaLogic.BOARD_HOST && full.userInfo == null && full.port == -1
-            return if (browserBoard) URI("https", SalaLogic.APP_HOST, full.path, full.query, full.fragment).toString() else full.toString()
+            val browserBoard = full.host.lowercase() == Hosts.BOARD_HOST &&
+                full.userInfo == null && full.port == -1
+            if (!browserBoard) return full.toString()
+            return URI("https", Hosts.APP_HOST, full.path, full.query, full.fragment).toString()
         }
     }
 }

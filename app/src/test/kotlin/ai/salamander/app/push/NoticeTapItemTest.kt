@@ -1,6 +1,7 @@
 package ai.salamander.app.push
 
 import ai.salamander.app.core.WithWords
+import ai.salamander.app.screen.Hosts
 import ai.salamander.app.screen.SalaLogic
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -44,7 +45,7 @@ class NoticeTapItemTest : WithWords() {
     @Test
     fun anOlderNoticeWithOnlyTheBoardsBrowserAddressOpensTheSamePageOnTheAppAddress() {
         for ((board, id) in listOf("board-a" to "12", "board-b" to "7", "board-c" to "s3")) {
-            val url = "https://${SalaLogic.BOARD_HOST}/?item=$board/$id"
+            val url = "https://${Hosts.BOARD_HOST}/?item=$board/$id"
             assertEquals("$app/?item=$board/$id", opened("""{"title":"t","url":"$url"}"""))
         }
         assertEquals("$app/other/9", opened("""{"title":"t","url":"https://stackshot.example.test/other/9"}"""))
