@@ -44,7 +44,7 @@ class AppUpdater(
 ) {
     private val main = Handler(Looper.getMainLooper())
     private val worker = Executors.newSingleThreadExecutor()
-    private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private val prefs = Prefs.open(context, Prefs.APP_UPDATE)
 
     @Volatile // read by the page bridge's thread
     var state: AppUpdate.State = AppUpdate.State.Idle
@@ -386,7 +386,6 @@ class AppUpdater(
     }
 
     companion object {
-        private const val PREFS = "app_update"
         private const val LAST_CHECK = "last_check_at"
         private const val LAST_NOTICED = "last_noticed_code"
         private const val FOLDER = "app-update"
@@ -406,7 +405,7 @@ class AppUpdater(
 
         private fun forget(context: Context) {
             File(context.cacheDir, FOLDER).deleteRecursively()
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            Prefs.open(context, Prefs.APP_UPDATE).edit()
                 .remove(KEPT_FILE).remove(KEPT_CODE).remove(KEPT_NAME).remove(KEPT_SIZE).remove(KEPT_SHA).apply()
         }
 

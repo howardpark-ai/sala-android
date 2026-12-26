@@ -140,29 +140,13 @@ class SalaActivity : Activity() {
     private var lastSignInOkAt: Long? = null
     private var signInStatus = "(not needed yet)"
     // the browser sign-in in flight: kept in app-private storage so a redirect that arrives after the process was killed still picks up
-    private val signInStore = object : BrowserSignIn.KeyValue {
-        private val prefs by lazy { getSharedPreferences("browser_signin", MODE_PRIVATE) }
-        override fun read(key: String): String? = prefs.getString(key, null)
-        override fun write(values: Map<String, String>?) {
-            val edit = prefs.edit().clear()
-            values?.forEach { (k, v) -> edit.putString(k, v) }
-            edit.commit() // synchronous: the process may die right after the tab opens
-        }
-    }
+    private val signInStore = PrefsKeyValue(this, Prefs.BROWSER_SIGNIN)
     private var pending: BrowserSignIn.Pending?
         get() = BrowserSignIn.load(signInStore) // an expired one stays until onRedirect ends it (or a new start replaces it)
         set(value) { if (value == null) BrowserSignIn.clear(signInStore) else BrowserSignIn.save(signInStore, value) }
 
     // the signed-out flag (set by the logout, cleared by a successful sign-in): its own file, so a swiped-away app starts signed out as well
-    private val signedOutStore = object : BrowserSignIn.KeyValue {
-        private val prefs by lazy { getSharedPreferences("app_state", MODE_PRIVATE) }
-        override fun read(key: String): String? = prefs.getString(key, null)
-        override fun write(values: Map<String, String>?) {
-            val edit = prefs.edit().clear()
-            values?.forEach { (k, v) -> edit.putString(k, v) }
-            edit.commit() // synchronous: the person may swipe the app away right after the logout
-        }
-    }
+    private val signedOutStore = PrefsKeyValue(this, Prefs.APP_STATE)
     private fun signedOut() = SalaLogic.isSignedOut(signedOutStore)
     private lateinit var signedOutScreen: View // the app's own "signed out" screen with the sign-in button and the update button
     // the update button and its status line, one pair on the signed-out screen and one on the sign-in bar (the same AppUpdater as the sidebar's): both follow the updater's state
@@ -389,7 +373,7 @@ class SalaActivity : Activity() {
         if (testSite != null) signInUpdateBar?.visibility = View.VISIBLE // the check build's way to tap Update without a session
         web.addJavascriptInterface(updateBridge(), UpdateBridge.NAME)
         render()
-        deleteSharedPreferences("signin_pending") // 0.0.5's browser sign-in kept a verifier here; nothing reads it now
+        deleteSharedPreferences(Prefs.RETIRED_SIGNIN_PENDING)
         CameraPhotos.deleteStale(photoFolder(), System.currentTimeMillis())
         sendPendingError()
         event("created (${if (savedInstanceState == null) "fresh" else "restored"}), session cookie: ${if (hasSession()) "yes" else "no"}")

@@ -30,4 +30,22 @@ class PreferencePinTest : WithWords() {
         assertEquals(mapOf<String, Any?>("endpoint" to "e", "p256dh" to "p", "auth" to "a"), context.files.getValue("sala-push").map)
         assertEquals(mapOf<String, Any?>("wanted" to true), context.files.getValue("sala-push-wish").map)
     }
+
+    @Test fun everyFileName() {
+        assertEquals(
+            listOf("browser_signin", "app_state", "app_update", "sala-push", "sala-push-wish", "signin_pending"),
+            listOf(Prefs.BROWSER_SIGNIN, Prefs.APP_STATE, Prefs.APP_UPDATE, Prefs.PUSH, Prefs.PUSH_WISH, Prefs.RETIRED_SIGNIN_PENDING),
+        )
+    }
+
+    @Test fun aWriteReplacesTheWholeRecordAndNullEmptiesIt() {
+        val context = FakeContext()
+        val record = PrefsKeyValue(context, Prefs.APP_STATE)
+        record.write(mapOf("a" to "1", "b" to "2"))
+        record.write(mapOf("b" to "3"))
+        assertEquals(mapOf<String, Any?>("b" to "3"), context.files.getValue("app_state").map)
+        assertEquals("3", record.read("b"))
+        record.write(null)
+        assertEquals(emptyMap<String, Any?>(), context.files.getValue("app_state").map)
+    }
 }
