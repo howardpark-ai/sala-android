@@ -23,7 +23,7 @@ Both HTTP calls use `HttpURLConnection` on the app's worker thread. The code is 
 
 ## Browser sign-in: the fallback
 
-Since 0.5.9 the app signs in at `https://board-app.<domain>`, which has no Cloudflare Access in front (`SalaLogic.APP_HOST`); the Access behaviour described here is that of sala's own address.
+Since 0.5.9 the app signs in at `https://board-app.<domain>`, which has no Cloudflare Access in front (`Hosts.APP_HOST`); the Access behaviour described here is that of sala's own address.
 
 Off the tailnet, Cloudflare Access sits in front of sala. Only `POST /app-signin/pickup` is let through, so the native flow's `POST /app-signin/nonce` gets an Access redirect and cannot finish, and the `__Host-sala_app` cookie is not honoured there: every request needs Access's `CF_Authorization` cookie. The app now falls back to the browser flow of 0.0.3 to 0.0.5 (code in `BrowserSignIn.kt`, JVM-tested in `BrowserSignInTest`):
 

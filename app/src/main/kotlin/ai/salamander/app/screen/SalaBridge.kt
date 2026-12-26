@@ -21,7 +21,7 @@ object SalaBridge {
     const val NAME = "salaApp"
 
     /** The origin rules handed to `addWebMessageListener`: the sala origins (the app-only board address and sala's own), exactly. */
-    val ALLOWED_ORIGINS: Set<String> = SalaLogic.SALA_HOSTS.map { "https://" + it }.toSet()
+    val ALLOWED_ORIGINS: Set<String> = Hosts.SALA_HOSTS.map { "https://" + it }.toSet()
 
     /** A longer message is not even parsed. */
     const val MAX_MESSAGE_CHARS = 256

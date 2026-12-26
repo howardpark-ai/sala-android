@@ -38,10 +38,17 @@ val releaseDeployment: Deployment? = deploymentFile.takeIf { it.isFile }?.let { 
     Deployment(domain, boards)
 }
 
+// the board's browser host is named once, in Hosts.kt: the manifest's link filter takes it from that line
+val boardHostLabel: String = run {
+    val hosts = fileTree("src/main/kotlin").matching { include("**/screen/Hosts.kt") }.singleFile
+    val line = Regex("""const val BOARD_HOST = "([a-z0-9-]+)[.]\$\{BuildConfig[.]DOMAIN\}"""")
+    requireNotNull(line.find(hosts.readText())) { "$hosts: no BOARD_HOST line" }.groupValues[1]
+}
+
 fun ApplicationBuildType.deployment(value: Deployment) {
     buildConfigField("String", "DOMAIN", "\"${value.domain}\"")
     buildConfigField("String", "BOARDS", "\"${value.boards.joinToString("|")}\"")
-    manifestPlaceholders["boardHost"] = "stackshot.${value.domain}"
+    manifestPlaceholders["boardHost"] = "$boardHostLabel.${value.domain}"
     value.boards.forEachIndexed { index, board -> manifestPlaceholders["board${index + 1}"] = board }
 }
 

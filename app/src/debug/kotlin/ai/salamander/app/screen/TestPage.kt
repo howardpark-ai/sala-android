@@ -38,8 +38,8 @@ object TestPage {
 <p>TESTPAGE two file inputs</p>
 <p>PHOTOS:<br><input id="photos" type="file" accept="image/*,video/*" multiple></p>
 <p>FILES:<br><input id="files" type="file" multiple></p>
-<p><a id="board" href="https://${SalaLogic.BOARD_HOST}/">BOARDLINK stackshot</a></p>
-<p><a id="boardapp" href="https://${SalaLogic.APP_HOST}/">BOARDAPPLINK board-app</a></p>
+<p><a id="board" href="https://${Hosts.BOARD_HOST}/">BOARDLINK stackshot</a></p>
+<p><a id="boardapp" href="https://${Hosts.APP_HOST}/">BOARDAPPLINK board-app</a></p>
 <p><a id="control" href="https://example.org/">CONTROLLINK example</a></p>
 </body></html>"""
 }

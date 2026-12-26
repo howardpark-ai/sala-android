@@ -17,7 +17,7 @@ class BoardAddressTest : WithWords() {
     @Test
     fun theAppTalksToTheAppOnlyBoardAddress() {
         assertEquals(app, SalaLogic.HOME_URL)
-        assertTrue(SalaLogic.HOME_URL.endsWith(SalaLogic.APP_HOST))
+        assertTrue(SalaLogic.HOME_URL.endsWith(Hosts.APP_HOST))
     }
 
     @Test
