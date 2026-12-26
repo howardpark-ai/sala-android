@@ -134,7 +134,7 @@ class RequestPinTest : WithWords() {
         answer = Answer(204, headers = mapOf<String?, List<String>>("Set-Cookie" to listOf("__Host-sala_app=v; Path=/")))
         assertTrue(NativeSignIn.exchange("t o", "n", SITE) is NativeSignIn.Reply.Session)
         only(
-            "POST pin://h/app-signin/google connect=15000 read=15000 redirects=false caches=false out=true fixed=23",
+            "POST pin://h/app-signin/google connect=15000 read=15000 redirects=false caches=false out=true fixed=20",
             mapOf("Content-Type" to "application/x-www-form-urlencoded"),
             "id_token=t+o&nonce=n",
         )
