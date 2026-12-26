@@ -46,7 +46,7 @@ fun ApplicationBuildType.deployment(value: Deployment) {
 }
 
 android {
-    namespace = "hp.ops.calltest"
+    namespace = "ai.salamander.app"
     compileSdk {
         version = release(37)
     }

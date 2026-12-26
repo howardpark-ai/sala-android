@@ -7,7 +7,7 @@
         errorLine1="        edit.commit() // synchronous: the process may die, or the person swipe the app away, right after"
         errorLine2="             ~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/Prefs.kt"
+            file="src/main/kotlin/ai/salamander/app/Prefs.kt"
             line="34"
             column="14"/>
     </issue>
@@ -29,7 +29,7 @@
         errorLine1="        WebViewCompat.addWebMessageListener(web, SalaBridge.NAME, origins) { _, message, sourceOrigin, isMainFrame, page ->"
         errorLine2="        ^">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="669"
             column="9"/>
     </issue>
@@ -40,7 +40,7 @@
         errorLine1="            onBridgeMessage(message.data, sourceOrigin.toString(), isMainFrame) { answer -> page.postMessage(answer) }"
         errorLine2="                                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="670"
             column="93"/>
     </issue>
@@ -62,7 +62,7 @@
         errorLine1="    private fun client() = object : WebViewClient() {"
         errorLine2="                           ~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="1009"
             column="28"/>
     </issue>
@@ -73,7 +73,7 @@
         errorLine1="            javaScriptEnabled = true"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="332"
             column="13"/>
     </issue>
@@ -95,7 +95,7 @@
         errorLine1="        @Volatile"
         errorLine2="        ^">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/AppUpdater.kt"
+            file="src/main/kotlin/ai/salamander/app/update/AppUpdater.kt"
             line="414"
             column="9"/>
     </issue>
@@ -106,7 +106,7 @@
         errorLine1="                if (saving &amp;&amp; pieces++ % 600 == 0L &amp;&amp; audioDir.usableSpace &lt; MIN_FREE_BYTES) {"
         errorLine2="                                                               ~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/MicCapture.kt"
+            file="src/main/kotlin/ai/salamander/app/call/MicCapture.kt"
             line="153"
             column="64"/>
     </issue>
@@ -117,7 +117,7 @@
         errorLine1="        prefs.edit().putString(KEPT_FILE, file.name).putInt(KEPT_CODE, note.versionCode).putString(KEPT_NAME, note.versionName)"
         errorLine2="        ~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/AppUpdater.kt"
+            file="src/main/kotlin/ai/salamander/app/update/AppUpdater.kt"
             line="74"
             column="9"/>
     </issue>
@@ -128,7 +128,7 @@
         errorLine1="                    prefs.edit().putInt(LAST_NOTICED, applied.note.versionCode).apply() // after the toast: a notice that never showed is tried again"
         errorLine2="                    ~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/AppUpdater.kt"
+            file="src/main/kotlin/ai/salamander/app/update/AppUpdater.kt"
             line="184"
             column="21"/>
     </issue>
@@ -139,7 +139,7 @@
         errorLine1="            val settings = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse(&quot;package:${context.packageName}&quot;)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)"
         errorLine2="                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/AppUpdater.kt"
+            file="src/main/kotlin/ai/salamander/app/update/AppUpdater.kt"
             line="250"
             column="79"/>
     </issue>
@@ -150,7 +150,7 @@
         errorLine1="            Prefs.open(context, Prefs.APP_UPDATE).edit()"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/AppUpdater.kt"
+            file="src/main/kotlin/ai/salamander/app/update/AppUpdater.kt"
             line="408"
             column="13"/>
     </issue>
@@ -161,7 +161,7 @@
         errorLine1="            val dialog = obtainStyledAttributes(intArrayOf(android.R.attr.colorBackgroundFloating))"
         errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/MainActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/call/MainActivity.kt"
             line="260"
             column="26"/>
     </issue>
@@ -172,7 +172,7 @@
         errorLine1="        val edit = prefs.edit().clear()"
         errorLine2="                   ~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/Prefs.kt"
+            file="src/main/kotlin/ai/salamander/app/Prefs.kt"
             line="32"
             column="20"/>
     </issue>
@@ -183,7 +183,7 @@
         errorLine1="            setTextColor(Color.parseColor(&quot;#E8E8E8&quot;))"
         errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="164"
             column="26"/>
     </issue>
@@ -194,7 +194,7 @@
         errorLine1="            setTextColor(Color.parseColor(&quot;#E8E8E8&quot;))"
         errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="189"
             column="26"/>
     </issue>
@@ -205,7 +205,7 @@
         errorLine1="            setBackgroundColor(Color.parseColor(&quot;#1E1E1E&quot;)) // dark with light text: readable whatever the system theme"
         errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="231"
             column="32"/>
     </issue>
@@ -216,7 +216,7 @@
         errorLine1="            setBackgroundColor(Color.parseColor(&quot;#1E1E1E&quot;))"
         errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="244"
             column="32"/>
     </issue>
@@ -227,7 +227,7 @@
         errorLine1="            setBackgroundColor(Color.parseColor(&quot;#1E1E1E&quot;))"
         errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="252"
             column="32"/>
     </issue>
@@ -238,7 +238,7 @@
         errorLine1="                setTextColor(Color.parseColor(&quot;#E8E8E8&quot;))"
         errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="258"
             column="30"/>
     </issue>
@@ -249,7 +249,7 @@
         errorLine1="            setBackgroundColor(Color.parseColor(&quot;#1E1E1E&quot;))"
         errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="271"
             column="32"/>
     </issue>
@@ -260,7 +260,7 @@
         errorLine1="                setTextColor(Color.parseColor(&quot;#E8E8E8&quot;))"
         errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="276"
             column="30"/>
     </issue>
@@ -271,7 +271,7 @@
         errorLine1="            setBackgroundColor(Color.parseColor(&quot;#1E1E1E&quot;))"
         errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="289"
             column="32"/>
     </issue>
@@ -282,7 +282,7 @@
         errorLine1="                setTextColor(Color.parseColor(&quot;#E8E8E8&quot;))"
         errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="294"
             column="30"/>
     </issue>
@@ -293,7 +293,7 @@
         errorLine1="            setBackgroundColor(Color.parseColor(&quot;#1E1E1E&quot;))"
         errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="317"
             column="32"/>
     </issue>
@@ -304,7 +304,7 @@
         errorLine1="            anonymous = { testSite != null || AppUpdate.goesAnonymous(hasSession(), signedOut(), signInButton.visibility == View.VISIBLE) },"
         errorLine2="                                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="368"
             column="98"/>
     </issue>
@@ -315,7 +315,7 @@
         errorLine1="        if (signedOutScreen.visibility == View.VISIBLE) return false"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="551"
             column="13"/>
     </issue>
@@ -326,7 +326,7 @@
         errorLine1="        val over = cover.awaits != null || failedScreen.visibility == View.VISIBLE // the page is not what is on the screen"
         errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="552"
             column="44"/>
     </issue>
@@ -337,7 +337,7 @@
         errorLine1="        if (SalaLogic.startTimedOutShows(firstPageFinished, failedScreen.visibility == View.VISIBLE, signedOutScreen.visibility == View.VISIBLE, signInBusy())) {"
         errorLine2="                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="604"
             column="61"/>
     </issue>
@@ -348,7 +348,7 @@
         errorLine1="        if (SalaLogic.startTimedOutShows(firstPageFinished, failedScreen.visibility == View.VISIBLE, signedOutScreen.visibility == View.VISIBLE, signInBusy())) {"
         errorLine2="                                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="604"
             column="102"/>
     </issue>
@@ -359,7 +359,7 @@
         errorLine1="            val start = Uri.parse(BrowserSignIn.startUrl(next))"
         errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="836"
             column="25"/>
     </issue>
@@ -370,7 +370,7 @@
         errorLine1="                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))"
         errorLine2="                                                         ~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="1030"
             column="58"/>
     </issue>
@@ -381,7 +381,7 @@
         errorLine1="            if (SalaLogic.failedLoadShows(true, request.url.toString(), errorResponse.statusCode, signedOutScreen.visibility == View.VISIBLE, signInBusy())) showFailed(request.url.toString(), failure = true)"
         errorLine2="                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="1086"
             column="99"/>
     </issue>
@@ -392,7 +392,7 @@
         errorLine1="            if (SalaLogic.failedLoadShows(true, request.url.toString(), null, signedOutScreen.visibility == View.VISIBLE, signInBusy())) showFailed(request.url.toString(), failure = true)"
         errorLine2="                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/screen/SalaActivity.kt"
             line="1095"
             column="79"/>
     </issue>
@@ -403,7 +403,7 @@
         errorLine1="            Intent(Intent.ACTION_VIEW, Uri.parse(notice.url))"
         errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaNotifications.kt"
+            file="src/main/kotlin/ai/salamander/app/push/SalaNotifications.kt"
             line="38"
             column="40"/>
     </issue>
@@ -414,7 +414,7 @@
         errorLine1="        Prefs.open(context, Prefs.PUSH_WISH).edit().putBoolean(&quot;wanted&quot;, value).apply()"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaPush.kt"
+            file="src/main/kotlin/ai/salamander/app/push/SalaPush.kt"
             line="52"
             column="9"/>
     </issue>
@@ -425,7 +425,7 @@
         errorLine1="        Prefs.open(context, Prefs.PUSH).edit()"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaPush.kt"
+            file="src/main/kotlin/ai/salamander/app/push/SalaPush.kt"
             line="97"
             column="9"/>
     </issue>
@@ -436,7 +436,7 @@
         errorLine1="        Prefs.open(context, Prefs.PUSH).edit().clear().apply()"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/SalaPush.kt"
+            file="src/main/kotlin/ai/salamander/app/push/SalaPush.kt"
             line="108"
             column="9"/>
     </issue>
@@ -447,7 +447,7 @@
         errorLine1="            address = Uri.parse(&quot;sip:call-test@localhost&quot;),"
         errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/TestCall.kt"
+            file="src/main/kotlin/ai/salamander/app/call/TestCall.kt"
             line="101"
             column="23"/>
     </issue>
@@ -458,7 +458,7 @@
         errorLine1="        setTextColor(Color.parseColor(&quot;#E8E8E8&quot;))"
         errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/UpdateBanner.kt"
+            file="src/main/kotlin/ai/salamander/app/update/UpdateBanner.kt"
             line="27"
             column="22"/>
     </issue>
@@ -469,7 +469,7 @@
         errorLine1="        setBackgroundColor(Color.parseColor(&quot;#2D2D2D&quot;))"
         errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/UpdateBanner.kt"
+            file="src/main/kotlin/ai/salamander/app/update/UpdateBanner.kt"
             line="46"
             column="28"/>
     </issue>
@@ -480,7 +480,7 @@
         errorLine1="    val showing: Boolean get() = view.visibility == View.VISIBLE"
         errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/sala/UpdateBanner.kt"
+            file="src/main/kotlin/ai/salamander/app/update/UpdateBanner.kt"
             line="64"
             column="34"/>
     </issue>
@@ -491,7 +491,7 @@
         errorLine1="        status.text = getString(CallHub.state.label) + time"
         errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/kotlin/hp/ops/calltest/MainActivity.kt"
+            file="src/main/kotlin/ai/salamander/app/call/MainActivity.kt"
             line="243"
             column="23"/>
     </issue>

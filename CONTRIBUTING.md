@@ -5,4 +5,4 @@
 - Words the app shows go in `app/src/main/res/values/strings.xml`. Code and tests read them by resource name.
 - Tests use invented data: `example.test` hosts, `user@example.test` addresses, the boards in `app/build.gradle.kts`.
 - Do not commit keys, client ids, `deployment.properties` or anything else that belongs to one deployment.
-- The call classes (everything outside `sala/`) open no network connection; a unit test checks their imports.
+- The call classes (`call/` and `core/`) open no network connection; a unit test checks their imports.
