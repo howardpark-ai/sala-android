@@ -24,8 +24,10 @@
     <ID>CyclomaticComplexMethod:SalaActivity.kt$SalaActivity$private fun startScreen(saved: Bundle?, testUrl: String?, testPage: String?)</ID>
     <ID>CyclomaticComplexMethod:TestCall.kt$TestCall$private fun tick()</ID>
     <ID>EmptyFunctionBlock:AppErrorReportTest.kt$AppErrorReportTest.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:MemoryPrefs.kt$MemoryPrefs${}</ID>
+    <ID>EmptyFunctionBlock:PreferencePinTest.kt$PreferencePinTest.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:RequestPinTest.kt$RequestPinTest.Recorder${}</ID>
     <ID>EmptyFunctionBlock:SalaPushSignOutTest.kt$SalaPushSignOutTest.FakeConnector${}</ID>
-    <ID>EmptyFunctionBlock:SalaPushSignOutTest.kt$SalaPushSignOutTest.MemoryPrefs${}</ID>
     <ID>FunctionOnlyReturningConstant:BrowserSignIn.kt$BrowserSignIn.Log$fun pickupSent()</ID>
     <ID>FunctionOnlyReturningConstant:NativeSignIn.kt$NativeSignIn.Log$fun chooserOpened()</ID>
     <ID>FunctionOnlyReturningConstant:NativeSignIn.kt$NativeSignIn.Log$fun nonceRequested()</ID>
@@ -46,18 +48,17 @@
     <ID>LongParameterList:AppUpdate.kt$AppUpdate$(site: String = SalaLogic.HOME_URL, cookies: String?, note: Note, target: File, progress: (Long) -&gt; Unit, log: (String) -&gt; Unit, cancel: Cancel = Cancel(), anonymous: Boolean = false)</ID>
     <ID>LongParameterList:AppUpdateTest.kt$AppUpdateTest$( pkg: String? = "app.me", code: Long = 12, own: String = "app.me", noteCode: Int = 12, installed: Long = 11, mine: Set&lt;String&gt; = setOf("aa"), theirs: Set&lt;String&gt; = setOf("aa"), )</ID>
     <ID>LongParameterList:FileChooser.kt$FileChooserLogic$(ok: Boolean, photo: String?, photoBytes: Long, data: String?, clip: List&lt;String?&gt;, ownPackage: String)</ID>
+    <ID>LongParameterList:SalaHttp.kt$SalaHttp$( url: String, method: String, connectMs: Int, readMs: Int = connectMs, headers: Map&lt;String, String&gt; = emptyMap(), open: (URL) -&gt; HttpURLConnection = { it.openConnection() as HttpURLConnection }, )</ID>
     <ID>LoopWithTooManyJumpStatements:AppUpdate.kt$AppUpdate$while</ID>
     <ID>LoopWithTooManyJumpStatements:MicCapture.kt$MicCapture$while</ID>
     <ID>MagicNumber:AppErrorReport.kt$AppErrorReport$20</ID>
     <ID>MagicNumber:AppErrorReport.kt$AppErrorReport$204</ID>
     <ID>MagicNumber:AppErrorReport.kt$AppErrorReport$3</ID>
-    <ID>MagicNumber:AppErrorReport.kt$AppErrorReport$400</ID>
     <ID>MagicNumber:AppErrorReport.kt$AppErrorReport$5_000</ID>
     <ID>MagicNumber:AppUpdate.kt$AppUpdate$100</ID>
     <ID>MagicNumber:AppUpdate.kt$AppUpdate$1024</ID>
     <ID>MagicNumber:AppUpdate.kt$AppUpdate$1048576.0</ID>
     <ID>MagicNumber:AppUpdate.kt$AppUpdate$200</ID>
-    <ID>MagicNumber:AppUpdate.kt$AppUpdate$299</ID>
     <ID>MagicNumber:AppUpdate.kt$AppUpdate$300</ID>
     <ID>MagicNumber:AppUpdate.kt$AppUpdate$399</ID>
     <ID>MagicNumber:AppUpdate.kt$AppUpdate$401</ID>
@@ -138,7 +139,6 @@
     <ID>MagicNumber:MicCapture.kt$MicCapture$600</ID>
     <ID>MagicNumber:NativeSignIn.kt$NativeSignIn$200</ID>
     <ID>MagicNumber:NativeSignIn.kt$NativeSignIn$204</ID>
-    <ID>MagicNumber:NativeSignIn.kt$NativeSignIn$299</ID>
     <ID>MagicNumber:NativeSignIn.kt$NativeSignIn$400</ID>
     <ID>MagicNumber:NativeSignIn.kt$NativeSignIn$404</ID>
     <ID>MagicNumber:NativeSignIn.kt$NativeSignIn$429</ID>
@@ -148,7 +148,6 @@
     <ID>MagicNumber:PushGone.kt$PushGone$10_000</ID>
     <ID>MagicNumber:PushGone.kt$PushGone$200</ID>
     <ID>MagicNumber:PushUnsubscribe.kt$PushUnsubscribe$10_000</ID>
-    <ID>MagicNumber:PushUnsubscribe.kt$PushUnsubscribe$400</ID>
     <ID>MagicNumber:Recognizer.kt$Recognizer$1000</ID>
     <ID>MagicNumber:Recognizer.kt$Recognizer$100_000</ID>
     <ID>MagicNumber:Recognizer.kt$Recognizer$10_000</ID>
@@ -160,7 +159,6 @@
     <ID>MagicNumber:RecognizerPolicy.kt$RecognizerPolicy$16</ID>
     <ID>MagicNumber:RecognizerPolicy.kt$RecognizerPolicy$250</ID>
     <ID>MagicNumber:RecordUpload.kt$RecordUpload$200</ID>
-    <ID>MagicNumber:RecordUpload.kt$RecordUpload$299</ID>
     <ID>MagicNumber:RecordUpload.kt$RecordUpload$300</ID>
     <ID>MagicNumber:RecordUpload.kt$RecordUpload$399</ID>
     <ID>MagicNumber:RecordUpload.kt$RecordUpload$400</ID>
@@ -188,6 +186,9 @@
     <ID>MagicNumber:SalaActivity.kt$SalaActivity$8000</ID>
     <ID>MagicNumber:SalaActivity.kt$SalaActivity.&lt;no name provided&gt;$200</ID>
     <ID>MagicNumber:SalaActivity.kt$SalaActivity.&lt;no name provided&gt;$404</ID>
+    <ID>MagicNumber:SalaHttp.kt$SalaHttp$200</ID>
+    <ID>MagicNumber:SalaHttp.kt$SalaHttp$299</ID>
+    <ID>MagicNumber:SalaHttp.kt$SalaHttp$400</ID>
     <ID>MagicNumber:SalaLogic.kt$SalaLogic$3</ID>
     <ID>MagicNumber:SalaLogic.kt$SalaLogic$443</ID>
     <ID>MagicNumber:SalaLogic.kt$SalaLogic$8192</ID>
