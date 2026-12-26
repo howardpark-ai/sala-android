@@ -16,12 +16,7 @@ object PushGone {
     ): List<String> {
         var connection: HttpURLConnection? = null
         return try {
-            connection = open(URL(site + PATH))
-            connection.connectTimeout = 10_000
-            connection.readTimeout = 10_000
-            connection.instanceFollowRedirects = false
-            connection.useCaches = false
-            connection.setRequestProperty("Cookie", cookies)
+            connection = SalaHttp.request(site + PATH, "GET", 10_000, headers = mapOf("Cookie" to cookies), open = open)
             if (connection.responseCode != 200) emptyList()
             else SalaNotice.tags(JSONObject(connection.inputStream.use { String(it.readBytes(), Charsets.UTF_8) }))
         } catch (_: Exception) {

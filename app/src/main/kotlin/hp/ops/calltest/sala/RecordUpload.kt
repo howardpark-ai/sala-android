@@ -4,7 +4,6 @@ import hp.ops.calltest.core.RunStore
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
-import java.net.URL
 
 /**
  * Sends the record of a finished call (the zip that Share makes) to the sala server, once: a run is marked sent only when the server says it has
@@ -73,15 +72,8 @@ object RecordUpload {
         if (cookies.isNullOrBlank()) return Outcome.Unavailable("signed out (no cookies)")
         var connection: HttpURLConnection? = null
         return try {
-            connection = URL(site + PATH).openConnection() as HttpURLConnection
-            connection.requestMethod = "POST"
-            connection.connectTimeout = CONNECT_MS
-            connection.readTimeout = READ_MS
-            connection.instanceFollowRedirects = false
-            connection.useCaches = false
+            connection = SalaHttp.request(site + PATH, "POST", CONNECT_MS, READ_MS, mapOf("Content-Type" to "application/zip", "Cookie" to cookies))
             connection.doOutput = true
-            connection.setRequestProperty("Content-Type", "application/zip")
-            connection.setRequestProperty("Cookie", cookies)
             connection.setFixedLengthStreamingMode(zip.length())
             connection.connect()
             send(zip, connection)
@@ -96,8 +88,7 @@ object RecordUpload {
     private fun send(zip: File, connection: HttpURLConnection): Outcome = try {
         connection.outputStream.use { out -> zip.inputStream().use { it.copyTo(out) } }
         val status = connection.responseCode
-        val stream = if (status in 200..299) connection.inputStream else connection.errorStream
-        val body = stream?.use { SalaLogic.readCapped(it, MAX_BODY) }
+        val body = SalaHttp.body(connection, status, MAX_BODY)
         outcome(status, body?.toString(Charsets.UTF_8) ?: "")
     } catch (e: IOException) {
         Outcome.Failed("the connection broke while sending (${e.javaClass.simpleName})")
