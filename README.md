@@ -15,9 +15,9 @@ A release build needs your own deployment and signing key: see [docs/build.md](d
 
 ## Main parts
 
-- `app/src/main/kotlin/hp/ops/calltest/sala/`: the sala screen, sign-in, notifications, record upload and the app's own update.
-- `app/src/main/kotlin/hp/ops/calltest/core/`: plain JVM rules of the call (log, schedule, recognizer, WAV, zip).
-- The other classes beside them: the call screen and its foreground service.
+- `app/src/main/kotlin/ai/salamander/app/`: the sala screen (`screen/`), sign-in (`signin/`), notifications (`push/`), record upload (`files/`) and the app's own update (`update/`).
+- `app/src/main/kotlin/ai/salamander/app/core/`: plain JVM rules of the call (log, schedule, recognizer, WAV, zip).
+- `app/src/main/kotlin/ai/salamander/app/call/`: the call screen and its foreground service.
 - `scripts/`: build, signing key and the emulator check.
 
 ## Documentation

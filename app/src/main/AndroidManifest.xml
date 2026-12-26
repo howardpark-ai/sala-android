@@ -9,12 +9,12 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
-    <!-- For the sala web screen (package sala) only: the call classes import nothing that opens a connection, which CallClassesOpenNoNetworkTest checks. -->
+    <!-- For the sala web screen only (the packages outside call and core): the call classes import nothing that opens a connection, which CallClassesOpenNoNetworkTest checks. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- The UnifiedPush connector (sala's notifications) declares it and needs it: its receiver holds a wake lock while it hands a message to
          the app, so a sleeping phone does not drop back to sleep first. Without it that receiver throws and no notification shows. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- The app's own update (sala package, AppUpdater): hands the downloaded APK to the PackageInstaller. Android asks the user once to allow it for this app;
+    <!-- The app's own update (update package, AppUpdater): hands the downloaded APK to the PackageInstaller. Android asks the user once to allow it for this app;
          the install itself still needs the user's tap on the system's Install screen. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
@@ -55,7 +55,7 @@
 
     <!-- SalaApp uploads the finished calls' records to the sala server. -->
     <application
-        android:name=".sala.SalaApp"
+        android:name=".SalaApp"
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="false"
         android:icon="@mipmap/ic_launcher"
@@ -64,19 +64,15 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
 
-        <!-- The launcher: sala in a WebView. singleTask: one instance whatever starts it. The browser sign-in's answer reaches it two ways: the Auth Tab's
+        <!-- sala in a WebView, opened from the launcher through the activity-alias below. singleTask: one instance whatever starts it. The browser sign-in's answer reaches it two ways: the Auth Tab's
              result (no filter needed) and, where the browser has no Auth Tab, the VIEW filter below. The Back button is handled in onBackPressed (WebView
              history); predictive back would bypass it (the application turns it off). -->
         <activity
-            android:name=".sala.SalaActivity"
+            android:name=".screen.SalaActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
             <!-- The browser sign-in's redirect hp.ops.calltest.trial://signin?code=..&state=.. (the server's default scheme). Anyone can send this
                  intent: the app acts only while a sign-in it started is open and the state matches, and the code is of use only with the verifier
                  kept in memory here (BrowserSignIn). -->
@@ -106,23 +102,35 @@
             </intent-filter>
         </activity>
 
+        <!-- The launcher entry, under the component name the first installs had: a home-screen icon and a posted notification's intent point
+             at this name, so it stays. LauncherAliasTest checks it. -->
+        <activity-alias
+            android:name="hp.ops.calltest.sala.SalaActivity"
+            android:exported="true"
+            android:targetActivity=".screen.SalaActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- The call screen: opened by the call notification and by the page's call request (sala bridge). Not exported, no launcher entry.
              singleTop: the notification's intent reaches a screen that is already on top instead of stacking another. -->
         <activity
-            android:name=".MainActivity"
+            android:name=".call.MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:exported="false"
             android:launchMode="singleTop" />
 
         <service
-            android:name=".CallService"
+            android:name=".call.CallService"
             android:exported="false"
             android:foregroundServiceType="phoneCall|microphone" />
 
         <!-- Where the UnifiedPush connector delivers sala's push messages. Only this app can bind it. The components that receive from Google's
              push service come with the two UnifiedPush libraries. -->
         <service
-            android:name=".sala.SalaPushService"
+            android:name=".push.SalaPushService"
             android:exported="false">
             <intent-filter>
                 <action android:name="org.unifiedpush.android.connector.PUSH_EVENT" />
@@ -131,7 +139,7 @@
 
         <!-- The PackageInstaller's answer to the app's own update session. Only the system's PendingIntent reaches it. -->
         <receiver
-            android:name=".sala.UpdateResultReceiver"
+            android:name=".update.UpdateResultReceiver"
             android:exported="false" />
 
         <provider
