@@ -873,7 +873,7 @@ class SalaActivity : Activity() {
             if (!signedOut()) signInButton.visibility = View.VISIBLE // starts it again if the tab was closed (the signed-out screen has its own button)
         } catch (e: Exception) {
             pending = null
-            signInFailed(NativeSignIn.Failure(NativeSignIn.Kind.UNEXPECTED, "could not open the browser ()"))
+            signInFailed(BrowserSignIn.openFailure(e))
         }
     }
 

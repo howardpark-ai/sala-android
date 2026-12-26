@@ -53,6 +53,13 @@ class BrowserSignInTest : WithWords() {
         assertFalse(NativeSignIn.needsSignIn("a=1; CF_Authorization=$cookieValue"))
     }
 
+    @Test
+    fun aBrowserThatDoesNotOpenNamesTheErrorAndKeepsItsMessageOut() {
+        val failure = BrowserSignIn.openFailure(SecurityException("$code $state"))
+        assertEquals(NativeSignIn.Kind.UNEXPECTED, failure.kind)
+        assertEquals("could not open the browser (SecurityException)", failure.message)
+    }
+
     // ---- PKCE, state, start address
 
     @Test
