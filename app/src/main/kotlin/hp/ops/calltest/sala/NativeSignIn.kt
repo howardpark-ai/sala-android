@@ -4,8 +4,6 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLEncoder
 
 /**
@@ -135,13 +133,8 @@ object NativeSignIn {
         }
 
     internal fun post(url: String, form: String?, read: (Int, String, Map<String?, List<String>>) -> Reply): Reply {
-        val connection = try { URL(url).openConnection() as HttpURLConnection } catch (e: IOException) { return Reply.Failed(fromNetwork(e)) }
+        val connection = try { SalaHttp.request(url, "POST", TIMEOUT_MS) } catch (e: IOException) { return Reply.Failed(fromNetwork(e)) }
         return try {
-            connection.requestMethod = "POST"
-            connection.connectTimeout = TIMEOUT_MS
-            connection.readTimeout = TIMEOUT_MS
-            connection.instanceFollowRedirects = false
-            connection.useCaches = false
             if (form == null) {
                 connection.setFixedLengthStreamingMode(0)
                 connection.doOutput = true
@@ -154,8 +147,7 @@ object NativeSignIn {
                 connection.outputStream.use { it.write(bytes) }
             }
             val code = connection.responseCode
-            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-            val body = stream?.use { String(SalaLogic.readCapped(it, MAX_BODY) ?: ByteArray(0), Charsets.UTF_8) } ?: ""
+            val body = SalaHttp.body(connection, code, MAX_BODY)?.toString(Charsets.UTF_8) ?: ""
             read(code, body, connection.headerFields)
         } catch (e: IOException) {
             Reply.Failed(fromNetwork(e))

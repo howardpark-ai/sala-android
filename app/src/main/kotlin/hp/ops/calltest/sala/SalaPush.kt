@@ -35,13 +35,10 @@ object SalaPush {
     }
 
     internal var backend: Backend = Real
-    private const val STORE = "sala-push"
-    // the wish lives in its own file: forget() clears STORE, and a sign-out must not clear the wish
-    private const val WISH = "sala-push-wish"
     private val waiting = mutableListOf<(Boolean) -> Unit>()
 
     fun subscription(context: Context): PushSubscriptionKeys? {
-        val store = context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
+        val store = Prefs.open(context, Prefs.PUSH)
         return PushSubscriptionKeys(
             store.getString("endpoint", null) ?: return null,
             store.getString("p256dh", null) ?: return null,
@@ -49,10 +46,10 @@ object SalaPush {
         )
     }
 
-    internal fun wanted(context: Context): Boolean = context.getSharedPreferences(WISH, Context.MODE_PRIVATE).getBoolean("wanted", false)
+    internal fun wanted(context: Context): Boolean = Prefs.open(context, Prefs.PUSH_WISH).getBoolean("wanted", false)
 
     private fun setWanted(context: Context, value: Boolean) {
-        context.getSharedPreferences(WISH, Context.MODE_PRIVATE).edit().putBoolean("wanted", value).apply()
+        Prefs.open(context, Prefs.PUSH_WISH).edit().putBoolean("wanted", value).apply()
     }
 
     fun isOn(context: Context): Boolean = PushWish.isOn(subscription(context) != null, wanted(context), SalaNotifications.allowed(context))
@@ -97,7 +94,7 @@ object SalaPush {
     }
 
     fun registered(context: Context, subscription: PushSubscriptionKeys) {
-        context.getSharedPreferences(STORE, Context.MODE_PRIVATE).edit()
+        Prefs.open(context, Prefs.PUSH).edit()
             .putString("endpoint", subscription.endpoint)
             .putString("p256dh", subscription.p256dh)
             .putString("auth", subscription.auth)
@@ -108,7 +105,7 @@ object SalaPush {
     }
 
     fun forget(context: Context) {
-        context.getSharedPreferences(STORE, Context.MODE_PRIVATE).edit().clear().apply()
+        Prefs.open(context, Prefs.PUSH).edit().clear().apply()
     }
 
     fun finish(ok: Boolean) {

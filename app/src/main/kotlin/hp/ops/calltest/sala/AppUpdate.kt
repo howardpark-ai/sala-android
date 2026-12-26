@@ -8,7 +8,6 @@ import hp.ops.calltest.core.Words
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
-import java.net.URL
 import java.security.MessageDigest
 import java.util.Locale
 import org.json.JSONException
@@ -304,16 +303,8 @@ object AppUpdate {
         return headers
     }
 
-    private fun open(site: String, path: String, headers: Map<String, String>): HttpURLConnection {
-        val connection = URL(site + path).openConnection() as HttpURLConnection
-        connection.requestMethod = "GET"
-        connection.connectTimeout = CONNECT_MS
-        connection.readTimeout = READ_MS
-        connection.instanceFollowRedirects = false // the cookies go to [site] only
-        connection.useCaches = false
-        headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
-        return connection
-    }
+    private fun open(site: String, path: String, headers: Map<String, String>): HttpURLConnection =
+        SalaHttp.request(site + path, "GET", CONNECT_MS, READ_MS, headers)
 
     fun fetchLatest(site: String = SalaLogic.HOME_URL, cookies: String?, log: (String) -> Unit, anonymous: Boolean = false): Check {
         if (!anonymous && cookies.isNullOrBlank()) return Check.NotSignedIn.also { log("check: no session cookie") }
@@ -321,8 +312,7 @@ object AppUpdate {
         return try {
             connection = open(site, LATEST_PATH, requestHeaders(cookies, anonymous))
             val status = connection.responseCode
-            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
-            val body = stream?.use { SalaLogic.readCapped(it, MAX_NOTE) }?.toString(Charsets.UTF_8) ?: ""
+            val body = SalaHttp.body(connection, status, MAX_NOTE)?.toString(Charsets.UTF_8) ?: ""
             parseCheck(status, body).also { log("check: HTTP $status -> ${it.javaClass.simpleName}") }
         } catch (e: IOException) {
             log("check: no answer (${e.javaClass.simpleName})")
