@@ -87,20 +87,10 @@ object AppErrorReport {
     ): Int {
         var connection: HttpURLConnection? = null
         return try {
-            connection = open(URL(site + PATH))
-            connection.requestMethod = "POST"
-            connection.connectTimeout = 5_000
-            connection.readTimeout = 5_000
-            connection.instanceFollowRedirects = false
-            connection.useCaches = false
-            connection.doOutput = true
-            connection.setRequestProperty("Content-Type", "application/json")
-            connection.setRequestProperty("Cookie", cookies)
-            connection.setRequestProperty("Origin", site) // the pass-through refuses a write without the board's own origin (403)
-            connection.outputStream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
-            val code = connection.responseCode
-            runCatching { (if (code >= 400) connection.errorStream else connection.inputStream)?.use { it.readBytes() } }
-            code
+            // Origin: the pass-through refuses a write without the board's own origin (403)
+            val headers = mapOf("Content-Type" to "application/json", "Cookie" to cookies, "Origin" to site)
+            connection = SalaHttp.request(site + PATH, "POST", 5_000, headers = headers, open = open)
+            SalaHttp.sendJson(connection, json)
         } catch (e: Exception) {
             -1
         } finally {

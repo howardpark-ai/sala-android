@@ -1,7 +1,6 @@
 package hp.ops.calltest.sala
 
 import java.net.HttpURLConnection
-import java.net.URL
 
 /** Tells the sala server to drop this phone's push subscription (POST api/push/unsubscribe {"endpoint"}), so a signed-out phone gets no notifications. Never logs the endpoint. */
 object PushUnsubscribe {
@@ -26,20 +25,8 @@ object PushUnsubscribe {
     fun post(endpoint: String, cookies: String, site: String = SalaLogic.HOME_URL): String {
         var connection: HttpURLConnection? = null
         return try {
-            connection = URL(site + PATH).openConnection() as HttpURLConnection
-            connection.requestMethod = "POST"
-            connection.connectTimeout = 10_000
-            connection.readTimeout = 10_000
-            connection.instanceFollowRedirects = false
-            connection.useCaches = false
-            connection.doOutput = true
-            connection.setRequestProperty("Content-Type", "application/json")
-            connection.setRequestProperty("Cookie", cookies)
-            connection.outputStream.use { it.write(body(endpoint).toByteArray(Charsets.UTF_8)) }
-            // Reading the status is what sends the request.
-            val code = connection.responseCode
-            runCatching { (if (code >= 400) connection.errorStream else connection.inputStream)?.use { it.readBytes() } }
-            "status $code"
+            connection = SalaHttp.request(site + PATH, "POST", 10_000, headers = mapOf("Content-Type" to "application/json", "Cookie" to cookies))
+            "status ${SalaHttp.sendJson(connection, body(endpoint))}"
         } catch (e: Exception) {
             "failed (${e.javaClass.simpleName})"
         } finally {
