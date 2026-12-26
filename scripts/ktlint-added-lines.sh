@@ -32,5 +32,5 @@ if ! grep -q '</checkstyle>' "$report" 2>/dev/null; then
 fi
 
 "$work/reviewdog" -f=checkstyle -name=ktlint -reporter=local -filter-mode=added -fail-level=any \
-    -diff="git diff --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --merge-base $base" <"$report"
+    -diff="git diff --no-ext-diff --no-color --src-prefix=a/ --dst-prefix=b/ --merge-base $base" <"$report"
 echo "ktlint: no finding on an added or moved line since $base"
