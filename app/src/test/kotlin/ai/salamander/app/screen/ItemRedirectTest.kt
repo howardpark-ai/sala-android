@@ -8,7 +8,7 @@ import org.junit.Test
 
 /**
  * The board redirects an item's `?item=` address to its path address on the same host, and the app rewrites board links to the `?item=` form
- * ([SalaLogic.boardPage]). The redirect must be followed, not rewritten back: the three questions SalaActivity.shouldOverrideUrlLoading asks of an
+ * ([SalaLogic.boardPage]). The redirect must be followed, not rewritten back: the three questions PageRules.overrides asks of an
  * address, in its order, must answer "let the WebView load it".
  */
 class ItemRedirectTest : WithWords() {

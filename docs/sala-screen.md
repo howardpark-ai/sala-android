@@ -29,7 +29,7 @@ The page talks to the app through `window.salaApp` and `window.SalaAppBridge`, a
 
 ## Attaching files
 
-The composer's paperclip opens Android's file picker (`onShowFileChooser` in `SalaActivity.kt`, rules in `FileChooser.kt`). "Photos and videos" is limited to images and videos, "Files and camera" takes any file, and both allow several at once.
+The composer's paperclip opens Android's file picker (`FileAttachController.kt` and `AndroidChooser.kt`, rules in `FileChooser.kt`). "Photos and videos" is limited to images and videos, "Files and camera" takes any file, and both allow several at once.
 
 An input that takes any file or any image (both of the composer's) gets a chooser that also offers the phone's camera app, for one photo at a time; there is no video recording. The camera writes into the app's cache (`camera/`, shared through the FileProvider). A canceled or unused file is deleted at once, and a photo handed to the page is deleted after a day, at the next start or chooser. The app declares no `CAMERA` permission: the intent does not need it, and declaring it would require a runtime grant.
 
