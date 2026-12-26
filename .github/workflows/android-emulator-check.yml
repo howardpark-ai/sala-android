@@ -1,5 +1,5 @@
-# Runner: a pull request from a branch of this repository runs on the self-hosted android-emulator runner; everything else, forks first of all,
-# runs on GitHub's ubuntu-latest (scripts/runner-routing-test.py). If a self-hosted job sits queued, check the runner is online (Settings > Actions > Runners).
+# Runner: every job runs on GitHub's ubuntu-latest, pull requests included. scripts/runner-routing-test.py fails if a fork's
+# pull request could reach a self-hosted runner.
 name: android-emulator-check
 
 on:
@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   unit-tests:
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && fromJSON('["self-hosted","android-emulator"]') || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -48,7 +48,7 @@ jobs:
 
   emulator-check:
     needs: unit-tests
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && fromJSON('["self-hosted","android-emulator"]') || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
