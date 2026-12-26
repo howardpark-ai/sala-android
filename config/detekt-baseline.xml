@@ -1,0 +1,283 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:AppUpdate.kt$AppUpdate$code &lt; 1 || code &gt; Int.MAX_VALUE || name.isBlank() || size &lt; 1 || size &gt; MAX_APK_BYTES || !SHA256.matches(sha)</ID>
+    <ID>ComplexCondition:AppUpdater.kt$AppUpdater$note != null &amp;&amp; file != null &amp;&amp; AppUpdate.isNewer(note, installedCode) &amp;&amp; file.length() == note.size</ID>
+    <ID>ComplexCondition:NativeSignIn.kt$NativeSignIn$name.isEmpty() || value.isEmpty() || (maxAge != null &amp;&amp; maxAge &lt;= 0)</ID>
+    <ID>ComplexCondition:Recognizer.kt$Recognizer$!notReadingReported &amp;&amp; now - startedAt &gt; 10_000 &amp;&amp; current.written &lt; 100_000 &amp;&amp; current.dropped &gt; 0</ID>
+    <ID>ComplexCondition:RecognizerPolicy.kt$RecognizerPolicy$onDevice &amp;&amp; code != NO_MATCH &amp;&amp; code != SPEECH_TIMEOUT &amp;&amp; code != BUSY &amp;&amp; failures &gt;= fallbackAfter</ID>
+    <ID>ComplexCondition:SalaActivity.kt$SalaActivity$signInRunning || switching || isFinishing || isDestroyed</ID>
+    <ID>ComplexCondition:SalaLogic.kt$SalaLogic$board != null &amp;&amp; item != null &amp;&amp; BOARD_NAME.matches(board) &amp;&amp; ITEM_ID.matches(item)</ID>
+    <ID>CyclomaticComplexMethod:AppUpdate.kt$AppUpdate$fun download(site: String = SalaLogic.HOME_URL, cookies: String?, note: Note, target: File, progress: (Long) -&gt; Unit, log: (String) -&gt; Unit, cancel: Cancel = Cancel(), anonymous: Boolean = false): Download</ID>
+    <ID>CyclomaticComplexMethod:AppUpdate.kt$AppUpdate$fun statusText(state: State, installedName: String): String</ID>
+    <ID>CyclomaticComplexMethod:AppUpdater.kt$AppUpdater$fun check(manual: Boolean)</ID>
+    <ID>CyclomaticComplexMethod:AppUpdater.kt$AppUpdater$private fun update(note: AppUpdate.Note)</ID>
+    <ID>CyclomaticComplexMethod:AppUpdater.kt$AppUpdater.Companion$fun handleResult(context: Context, intent: Intent)</ID>
+    <ID>CyclomaticComplexMethod:Codes.kt$Codes$fun audioDevice(type: Int): String</ID>
+    <ID>CyclomaticComplexMethod:Codes.kt$Codes$fun disconnect(code: Int): String</ID>
+    <ID>CyclomaticComplexMethod:Codes.kt$Codes$fun recognizerError(code: Int): String</ID>
+    <ID>CyclomaticComplexMethod:Codes.kt$Codes$fun sound(usage: Int, contentType: Int): String</ID>
+    <ID>CyclomaticComplexMethod:MicCapture.kt$MicCapture$private fun read(current: Session)</ID>
+    <ID>CyclomaticComplexMethod:RecognizerPolicy.kt$RecognizerPolicy$fun onError(code: Int, onDevice: Boolean, sessionAgeMs: Long): Next</ID>
+    <ID>CyclomaticComplexMethod:SalaActivity.kt$SalaActivity$override fun onCreate(savedInstanceState: Bundle?)</ID>
+    <ID>CyclomaticComplexMethod:SalaActivity.kt$SalaActivity$private fun startScreen(saved: Bundle?, testUrl: String?, testPage: String?)</ID>
+    <ID>CyclomaticComplexMethod:TestCall.kt$TestCall$private fun tick()</ID>
+    <ID>EmptyFunctionBlock:AppErrorReportTest.kt$AppErrorReportTest.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:SalaPushSignOutTest.kt$SalaPushSignOutTest.FakeConnector${}</ID>
+    <ID>EmptyFunctionBlock:SalaPushSignOutTest.kt$SalaPushSignOutTest.MemoryPrefs${}</ID>
+    <ID>FunctionOnlyReturningConstant:BrowserSignIn.kt$BrowserSignIn.Log$fun pickupSent()</ID>
+    <ID>FunctionOnlyReturningConstant:NativeSignIn.kt$NativeSignIn.Log$fun chooserOpened()</ID>
+    <ID>FunctionOnlyReturningConstant:NativeSignIn.kt$NativeSignIn.Log$fun nonceRequested()</ID>
+    <ID>FunctionOnlyReturningConstant:NativeSignIn.kt$NativeSignIn.Log$fun notTaken()</ID>
+    <ID>FunctionOnlyReturningConstant:NativeSignIn.kt$NativeSignIn.Log$fun tokenReceived()</ID>
+    <ID>FunctionOnlyReturningConstant:PushWish.kt$PushWish$fun afterOff(): Boolean</ID>
+    <ID>FunctionOnlyReturningConstant:PushWish.kt$PushWish$fun afterRegistered(): Boolean</ID>
+    <ID>FunctionOnlyReturningConstant:TestPage.kt$TestPage$@Suppress("UNUSED_PARAMETER") fun html(intent: Intent): String?</ID>
+    <ID>FunctionOnlyReturningConstant:TestPage.kt$TestPage$@Suppress("UNUSED_PARAMETER") fun originOf(url: String): String?</ID>
+    <ID>FunctionOnlyReturningConstant:TestPage.kt$TestPage$@Suppress("UNUSED_PARAMETER") fun updateSite(intent: Intent): String?</ID>
+    <ID>FunctionOnlyReturningConstant:TestPage.kt$TestPage$@Suppress("UNUSED_PARAMETER") fun url(intent: Intent): String?</ID>
+    <ID>LargeClass:SalaActivity.kt$SalaActivity : Activity</ID>
+    <ID>LongMethod:MainActivity.kt$MainActivity$private fun build(): View</ID>
+    <ID>LongMethod:SalaActivity.kt$SalaActivity$override fun onCreate(savedInstanceState: Bundle?)</ID>
+    <ID>LongParameterList:AppErrorReport.kt$AppErrorReport$(kind: String, code: Int, path: String, app: String, sdk: Int, retry: Boolean, tClientMs: Long)</ID>
+    <ID>LongParameterList:AppUpdate.kt$AppUpdate$( archivePackage: String?, archiveCode: Long, ownPackage: String, noteCode: Int, installedCode: Long, installedSigners: Set&lt;String&gt;, archiveSigners: Set&lt;String&gt;, )</ID>
+    <ID>LongParameterList:AppUpdate.kt$AppUpdate$(input: java.io.InputStream, out: java.io.OutputStream, digest: MessageDigest, limit: Long, cancel: Cancel, progress: (Long) -&gt; Unit, chunk: Int = 64 * 1024)</ID>
+    <ID>LongParameterList:AppUpdate.kt$AppUpdate$(site: String = SalaLogic.HOME_URL, cookies: String?, note: Note, target: File, progress: (Long) -&gt; Unit, log: (String) -&gt; Unit, cancel: Cancel = Cancel(), anonymous: Boolean = false)</ID>
+    <ID>LongParameterList:AppUpdateTest.kt$AppUpdateTest$( pkg: String? = "app.me", code: Long = 12, own: String = "app.me", noteCode: Int = 12, installed: Long = 11, mine: Set&lt;String&gt; = setOf("aa"), theirs: Set&lt;String&gt; = setOf("aa"), )</ID>
+    <ID>LongParameterList:FileChooser.kt$FileChooserLogic$(ok: Boolean, photo: String?, photoBytes: Long, data: String?, clip: List&lt;String?&gt;, ownPackage: String)</ID>
+    <ID>LoopWithTooManyJumpStatements:AppUpdate.kt$AppUpdate$while</ID>
+    <ID>LoopWithTooManyJumpStatements:MicCapture.kt$MicCapture$while</ID>
+    <ID>MagicNumber:AppErrorReport.kt$AppErrorReport$20</ID>
+    <ID>MagicNumber:AppErrorReport.kt$AppErrorReport$204</ID>
+    <ID>MagicNumber:AppErrorReport.kt$AppErrorReport$3</ID>
+    <ID>MagicNumber:AppErrorReport.kt$AppErrorReport$400</ID>
+    <ID>MagicNumber:AppErrorReport.kt$AppErrorReport$5_000</ID>
+    <ID>MagicNumber:AppUpdate.kt$AppUpdate$100</ID>
+    <ID>MagicNumber:AppUpdate.kt$AppUpdate$1024</ID>
+    <ID>MagicNumber:AppUpdate.kt$AppUpdate$1048576.0</ID>
+    <ID>MagicNumber:AppUpdate.kt$AppUpdate$200</ID>
+    <ID>MagicNumber:AppUpdate.kt$AppUpdate$299</ID>
+    <ID>MagicNumber:AppUpdate.kt$AppUpdate$300</ID>
+    <ID>MagicNumber:AppUpdate.kt$AppUpdate$399</ID>
+    <ID>MagicNumber:AppUpdate.kt$AppUpdate$401</ID>
+    <ID>MagicNumber:AppUpdate.kt$AppUpdate$403</ID>
+    <ID>MagicNumber:AppUpdate.kt$AppUpdate$404</ID>
+    <ID>MagicNumber:AppUpdate.kt$AppUpdate$503</ID>
+    <ID>MagicNumber:AppUpdate.kt$AppUpdate$64</ID>
+    <ID>MagicNumber:AppUpdater.kt$AppUpdater.Companion$33</ID>
+    <ID>MagicNumber:Audio.kt$AudioFeed$100</ID>
+    <ID>MagicNumber:Audio.kt$QuietDetector$1000</ID>
+    <ID>MagicNumber:Audio.kt$WavChunkWriter$1000</ID>
+    <ID>MagicNumber:Audio.kt$WavChunkWriter.Companion$12</ID>
+    <ID>MagicNumber:Audio.kt$WavChunkWriter.Companion$16</ID>
+    <ID>MagicNumber:Audio.kt$WavChunkWriter.Companion$20</ID>
+    <ID>MagicNumber:Audio.kt$WavChunkWriter.Companion$22</ID>
+    <ID>MagicNumber:Audio.kt$WavChunkWriter.Companion$24</ID>
+    <ID>MagicNumber:Audio.kt$WavChunkWriter.Companion$28</ID>
+    <ID>MagicNumber:Audio.kt$WavChunkWriter.Companion$32</ID>
+    <ID>MagicNumber:Audio.kt$WavChunkWriter.Companion$34</ID>
+    <ID>MagicNumber:Audio.kt$WavChunkWriter.Companion$36</ID>
+    <ID>MagicNumber:Audio.kt$WavChunkWriter.Companion$4</ID>
+    <ID>MagicNumber:Audio.kt$WavChunkWriter.Companion$40</ID>
+    <ID>MagicNumber:Audio.kt$WavChunkWriter.Companion$44</ID>
+    <ID>MagicNumber:Audio.kt$WavChunkWriter.Companion$8</ID>
+    <ID>MagicNumber:BrowserSignIn.kt$BrowserSignIn$16</ID>
+    <ID>MagicNumber:BrowserSignIn.kt$BrowserSignIn$303</ID>
+    <ID>MagicNumber:BrowserSignIn.kt$BrowserSignIn$32</ID>
+    <ID>MagicNumber:BrowserSignIn.kt$BrowserSignIn$400</ID>
+    <ID>MagicNumber:Codes.kt$Codes$10</ID>
+    <ID>MagicNumber:Codes.kt$Codes$11</ID>
+    <ID>MagicNumber:Codes.kt$Codes$12</ID>
+    <ID>MagicNumber:Codes.kt$Codes$13</ID>
+    <ID>MagicNumber:Codes.kt$Codes$14</ID>
+    <ID>MagicNumber:Codes.kt$Codes$15</ID>
+    <ID>MagicNumber:Codes.kt$Codes$16</ID>
+    <ID>MagicNumber:Codes.kt$Codes$18</ID>
+    <ID>MagicNumber:Codes.kt$Codes$2</ID>
+    <ID>MagicNumber:Codes.kt$Codes$22</ID>
+    <ID>MagicNumber:Codes.kt$Codes$23</ID>
+    <ID>MagicNumber:Codes.kt$Codes$24</ID>
+    <ID>MagicNumber:Codes.kt$Codes$26</ID>
+    <ID>MagicNumber:Codes.kt$Codes$27</ID>
+    <ID>MagicNumber:Codes.kt$Codes$3</ID>
+    <ID>MagicNumber:Codes.kt$Codes$30</ID>
+    <ID>MagicNumber:Codes.kt$Codes$4</ID>
+    <ID>MagicNumber:Codes.kt$Codes$5</ID>
+    <ID>MagicNumber:Codes.kt$Codes$6</ID>
+    <ID>MagicNumber:Codes.kt$Codes$7</ID>
+    <ID>MagicNumber:Codes.kt$Codes$8</ID>
+    <ID>MagicNumber:Codes.kt$Codes$9</ID>
+    <ID>MagicNumber:Events.kt$Event.Companion$3</ID>
+    <ID>MagicNumber:Events.kt$Event.Companion$4</ID>
+    <ID>MagicNumber:Logs.kt$Logs$3</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$11</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$11f</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$12</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$13</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$13f</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$15f</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$16</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$16f</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$18f</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$200</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$22f</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$32</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$3_000</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$4</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$48</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$56</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$6</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$8</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$9</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity.&lt;no name provided&gt;$1_000</ID>
+    <ID>MagicNumber:MicCapture.kt$MicCapture$10</ID>
+    <ID>MagicNumber:MicCapture.kt$MicCapture$1000</ID>
+    <ID>MagicNumber:MicCapture.kt$MicCapture$2_000</ID>
+    <ID>MagicNumber:MicCapture.kt$MicCapture$4</ID>
+    <ID>MagicNumber:MicCapture.kt$MicCapture$600</ID>
+    <ID>MagicNumber:NativeSignIn.kt$NativeSignIn$200</ID>
+    <ID>MagicNumber:NativeSignIn.kt$NativeSignIn$204</ID>
+    <ID>MagicNumber:NativeSignIn.kt$NativeSignIn$299</ID>
+    <ID>MagicNumber:NativeSignIn.kt$NativeSignIn$400</ID>
+    <ID>MagicNumber:NativeSignIn.kt$NativeSignIn$404</ID>
+    <ID>MagicNumber:NativeSignIn.kt$NativeSignIn$429</ID>
+    <ID>MagicNumber:NativeSignIn.kt$NativeSignIn$502</ID>
+    <ID>MagicNumber:NativeSignIn.kt$NativeSignIn$503</ID>
+    <ID>MagicNumber:NativeSignIn.kt$NativeSignIn$504</ID>
+    <ID>MagicNumber:PushGone.kt$PushGone$10_000</ID>
+    <ID>MagicNumber:PushGone.kt$PushGone$200</ID>
+    <ID>MagicNumber:PushUnsubscribe.kt$PushUnsubscribe$10_000</ID>
+    <ID>MagicNumber:PushUnsubscribe.kt$PushUnsubscribe$400</ID>
+    <ID>MagicNumber:Recognizer.kt$Recognizer$1000</ID>
+    <ID>MagicNumber:Recognizer.kt$Recognizer$100_000</ID>
+    <ID>MagicNumber:Recognizer.kt$Recognizer$10_000</ID>
+    <ID>MagicNumber:Recognizer.kt$Recognizer$500</ID>
+    <ID>MagicNumber:Recognizer.kt$Recognizer.Listener$10</ID>
+    <ID>MagicNumber:Recognizer.kt$Recognizer.Listener$200</ID>
+    <ID>MagicNumber:Recognizer.kt$Recognizer.Listener$250</ID>
+    <ID>MagicNumber:RecognizerPolicy.kt$RecognizerPolicy$10_000L</ID>
+    <ID>MagicNumber:RecognizerPolicy.kt$RecognizerPolicy$16</ID>
+    <ID>MagicNumber:RecognizerPolicy.kt$RecognizerPolicy$250</ID>
+    <ID>MagicNumber:RecordUpload.kt$RecordUpload$200</ID>
+    <ID>MagicNumber:RecordUpload.kt$RecordUpload$299</ID>
+    <ID>MagicNumber:RecordUpload.kt$RecordUpload$300</ID>
+    <ID>MagicNumber:RecordUpload.kt$RecordUpload$399</ID>
+    <ID>MagicNumber:RecordUpload.kt$RecordUpload$400</ID>
+    <ID>MagicNumber:RecordUpload.kt$RecordUpload$401</ID>
+    <ID>MagicNumber:RecordUpload.kt$RecordUpload$403</ID>
+    <ID>MagicNumber:RecordUpload.kt$RecordUpload$413</ID>
+    <ID>MagicNumber:RecordUpload.kt$RecordUpload$415</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$1000</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$10f</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$11f</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$12</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$120</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$14f</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$16</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$16f</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$200</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$20f</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$24</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$3000</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$33</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$4</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$48</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$6</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$8</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity$8000</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity.&lt;no name provided&gt;$200</ID>
+    <ID>MagicNumber:SalaActivity.kt$SalaActivity.&lt;no name provided&gt;$404</ID>
+    <ID>MagicNumber:SalaLogic.kt$SalaLogic$3</ID>
+    <ID>MagicNumber:SalaLogic.kt$SalaLogic$443</ID>
+    <ID>MagicNumber:SalaLogic.kt$SalaLogic$8192</ID>
+    <ID>MagicNumber:Summary.kt$Summary.Companion$1000</ID>
+    <ID>MagicNumber:Summary.kt$Summary.Companion$3600</ID>
+    <ID>MagicNumber:Summary.kt$Summary.Companion$500</ID>
+    <ID>MagicNumber:Summary.kt$Summary.Companion$60</ID>
+    <ID>MagicNumber:TestCall.kt$TestCall$1000</ID>
+    <ID>MagicNumber:UpdateBanner.kt$UpdateBanner$10</ID>
+    <ID>MagicNumber:UpdateBanner.kt$UpdateBanner$100</ID>
+    <ID>MagicNumber:UpdateBanner.kt$UpdateBanner$12</ID>
+    <ID>MagicNumber:UpdateBanner.kt$UpdateBanner$14f</ID>
+    <ID>MagicNumber:UpdateBanner.kt$UpdateBanner$24</ID>
+    <ID>MagicNumber:UpdateBanner.kt$UpdateBanner$8</ID>
+    <ID>MagicNumber:UpdateBridge.kt$UpdateBridge.Companion$100</ID>
+    <ID>MemberNameEqualsClassName:AppUpdate.kt$AppUpdate.Cancel$fun cancel()</ID>
+    <ID>NestedBlockDepth:AppUpdate.kt$AppUpdate$fun fileMatches(file: File, note: Note): Boolean</ID>
+    <ID>NestedBlockDepth:AppUpdater.kt$AppUpdater$private fun install(file: File, note: AppUpdate.Note, token: AppUpdate.Cancel)</ID>
+    <ID>NestedBlockDepth:MicCapture.kt$MicCapture$private fun read(current: Session)</ID>
+    <ID>NestedBlockDepth:SalaActivity.kt$SalaActivity$override fun onCreate(savedInstanceState: Bundle?)</ID>
+    <ID>ReturnCount:AppErrorReport.kt$AppErrorReport.Store$@Synchronized fun allow(): Boolean</ID>
+    <ID>ReturnCount:AppUpdate.kt$AppUpdate$fun download(site: String = SalaLogic.HOME_URL, cookies: String?, note: Note, target: File, progress: (Long) -&gt; Unit, log: (String) -&gt; Unit, cancel: Cancel = Cancel(), anonymous: Boolean = false): Download</ID>
+    <ID>ReturnCount:AppUpdate.kt$AppUpdate$fun verifyArchive( archivePackage: String?, archiveCode: Long, ownPackage: String, noteCode: Int, installedCode: Long, installedSigners: Set&lt;String&gt;, archiveSigners: Set&lt;String&gt;, ): Problem?</ID>
+    <ID>ReturnCount:AppUpdate.kt$AppUpdate$private fun parseNote(body: String): Note?</ID>
+    <ID>ReturnCount:AppUpdater.kt$AppUpdater$private fun signerHashes(info: PackageInfo?): Set&lt;String&gt;</ID>
+    <ID>ReturnCount:AppUpdater.kt$AppUpdater.Companion$fun handleResult(context: Context, intent: Intent)</ID>
+    <ID>ReturnCount:Audio.kt$QuietDetector$fun feed(data: ByteArray, length: Int = data.size): Boolean?</ID>
+    <ID>ReturnCount:BrowserSignIn.kt$BrowserSignIn$fun load(store: KeyValue): Pending?</ID>
+    <ID>ReturnCount:BrowserSignIn.kt$BrowserSignIn$fun loadOpen(store: KeyValue, now: Long): Pending?</ID>
+    <ID>ReturnCount:BrowserSignIn.kt$BrowserSignIn$fun onRedirect(url: String?, pending: Pending?, now: Long): Step</ID>
+    <ID>ReturnCount:BrowserSignIn.kt$BrowserSignIn$private fun redirectParams(url: String?): Map&lt;String, String&gt;?</ID>
+    <ID>ReturnCount:Events.kt$Event.Companion$fun decode(line: String): Event?</ID>
+    <ID>ReturnCount:MicCapture.kt$MicCapture$@SuppressLint("MissingPermission") fun start(): Boolean</ID>
+    <ID>ReturnCount:Recognizer.kt$Recognizer$@RequiresApi(Build.VERSION_CODES.TIRAMISU) private fun create(): SpeechRecognizer?</ID>
+    <ID>ReturnCount:RecognizerPolicy.kt$RecognizerPolicy$fun onError(code: Int, onDevice: Boolean, sessionAgeMs: Long): Next</ID>
+    <ID>ReturnCount:ResumePolicy.kt$ResumePolicy$fun shouldResume(mode: Int, nowMs: Long): Boolean</ID>
+    <ID>ReturnCount:SalaActivity.kt$SalaActivity$override fun onNewIntent(intent: Intent)</ID>
+    <ID>ReturnCount:SalaActivity.kt$SalaActivity$private fun backToChat(): Boolean</ID>
+    <ID>ReturnCount:SalaActivity.kt$SalaActivity$private fun onCommit(info: InputContentInfoCompat, flags: Int): Boolean</ID>
+    <ID>ReturnCount:SalaActivity.kt$SalaActivity$private fun onNonce(reply: NativeSignIn.Reply)</ID>
+    <ID>ReturnCount:SalaActivity.kt$SalaActivity$private fun startSignIn(deliberate: Boolean)</ID>
+    <ID>ReturnCount:SalaActivity.kt$SalaActivity.&lt;no name provided&gt;$override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse?</ID>
+    <ID>ReturnCount:SalaActivity.kt$SalaActivity.&lt;no name provided&gt;$override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean</ID>
+    <ID>ReturnCount:SalaBridge.kt$SalaBridge$fun parse(message: String?): Request?</ID>
+    <ID>ReturnCount:SalaLogic.kt$SalaLogic$fun boardPage(url: String?): String?</ID>
+    <ID>ReturnCount:SalaLogic.kt$SalaLogic$fun isChatPage(url: String?, testOrigin: String? = null): Boolean</ID>
+    <ID>ReturnCount:SalaLogic.kt$SalaLogic$fun isLogoutRequest(url: String?): Boolean</ID>
+    <ID>ReturnCount:SalaLogic.kt$SalaLogic$fun isSalaOrigin(url: String?): Boolean</ID>
+    <ID>ReturnCount:SalaLogic.kt$SalaLogic$fun isSignInNavigation(url: String?): Boolean</ID>
+    <ID>ReturnCount:SalaLogic.kt$SalaLogic$fun outsidePage(url: String?): String?</ID>
+    <ID>ReturnCount:SalaLogic.kt$SalaLogic$fun samePage(url: String?, page: String?): Boolean</ID>
+    <ID>ReturnCount:SalaLogic.kt$SalaLogic$fun staysInApp(url: String?): Boolean</ID>
+    <ID>ReturnCount:SalaLogic.kt$SalaLogic$private fun boardAddress(url: String?): URI?</ID>
+    <ID>ReturnCount:SalaLogic.kt$SalaLogic$private fun queryPage(query: String?): String?</ID>
+    <ID>ReturnCount:SalaLogic.kt$SalaLogic$private fun shellPage(url: String?): String?</ID>
+    <ID>ReturnCount:SalaNotice.kt$SalaNotice.Companion$fun target(url: String): String</ID>
+    <ID>ReturnCount:SalaPush.kt$SalaPush$fun subscription(context: Context): PushSubscriptionKeys?</ID>
+    <ID>ReturnCount:Speaker.kt$Speaker$private fun onReady(status: Int)</ID>
+    <ID>ReturnCount:TestCall.kt$TestCall$private fun tick()</ID>
+    <ID>SpreadOperator:Words.kt$Words$(*Array(args.size) { args[it].toString() })</ID>
+    <ID>SwallowedException:AppErrorReport.kt$AppErrorReport$e: Exception</ID>
+    <ID>SwallowedException:MainActivity.kt$MainActivity$e: Exception</ID>
+    <ID>SwallowedException:SalaActivity.kt$SalaActivity$e: GoogleIdTokenParsingException</ID>
+    <ID>TooGenericExceptionCaught:AppErrorReport.kt$AppErrorReport$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:AppUpdater.kt$AppUpdater$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:AppUpdater.kt$AppUpdater.Companion$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:CallService.kt$CallService$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:KeyboardWebView.kt$KeyboardWebView$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MainActivity.kt$MainActivity$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MicCapture.kt$MicCapture$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PushUnsubscribe.kt$PushUnsubscribe$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Recognizer.kt$Recognizer$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SalaActivity.kt$SalaActivity$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SalaActivity.kt$SalaActivity.&lt;no name provided&gt;$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SalaApp.kt$SalaApp$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SalaPush.kt$SalaPush$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Speaker.kt$Speaker$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SpeechModels.kt$SpeechModels$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:TestCall.kt$TestCall$e: Exception</ID>
+    <ID>TooManyFunctions:AppUpdate.kt$AppUpdate</ID>
+    <ID>TooManyFunctions:AppUpdater.kt$AppUpdater</ID>
+    <ID>TooManyFunctions:BrowserSignIn.kt$BrowserSignIn</ID>
+    <ID>TooManyFunctions:MainActivity.kt$MainActivity : Activity</ID>
+    <ID>TooManyFunctions:NativeSignIn.kt$NativeSignIn</ID>
+    <ID>TooManyFunctions:Recognizer.kt$Recognizer</ID>
+    <ID>TooManyFunctions:Recognizer.kt$Recognizer$Listener : RecognitionListener</ID>
+    <ID>TooManyFunctions:SalaActivity.kt$SalaActivity : Activity</ID>
+    <ID>TooManyFunctions:SalaLogic.kt$SalaLogic</ID>
+    <ID>TooManyFunctions:SalaPush.kt$SalaPush</ID>
+    <ID>TooManyFunctions:TestCall.kt$TestCall</ID>
+    <ID>UtilityClassWithPublicConstructor:WithWords.kt$WithWords</ID>
+  </CurrentIssues>
+</SmellBaseline>

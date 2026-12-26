@@ -93,6 +93,12 @@ android {
         buildConfig = true
     }
 
+    // errors fail; a finding already in the baseline does not
+    lint {
+        abortOnError = true
+        baseline = rootProject.file("config/lint-baseline.xml")
+    }
+
     // the dependency list the Play store reads; this app never goes there
     dependenciesInfo {
         includeInApk = false
