@@ -12,12 +12,11 @@ The documents in `docs/` say how each part behaves.
 
 ## Code
 
-- Put a decision in a plain object or class that needs no Android runtime (`SalaLogic`, `AppUpdate`, `BrowserSignIn`), and cover it with a unit test.
+- Put a decision in a plain object or class that the JVM unit tests run without an Android runtime (`SalaLogic`, `BrowserSignIn`, and `AppUpdate`, which takes only constants from `Intent` and `PackageInstaller`), and cover it with a unit test.
 - Keep the Android half (activity, service, receiver) thin: it gathers the facts, asks the rules and acts on the answer.
 - The call classes (everything outside `sala/`) open no network connection and do not use the `sala` package. `CallClassesOpenNoNetworkTest` checks this.
 - Never log a cookie, ID token, nonce, sign-in code, verifier, push address or key.
 - A page address goes into a log only through `SalaLogic.redact`, which drops the query and fragment.
-- Words the app shows go in `app/src/main/res/values/strings.xml`.
 - Server names come from `BuildConfig`. Do not write a deployment's domain, board names, keys or client ids into the repository.
 - Tests use invented data, such as `example.test` hosts.
 - A new permission changes the list in `scripts/build.sh` and in [docs/call-screen.md](docs/call-screen.md).

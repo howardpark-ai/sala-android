@@ -38,7 +38,7 @@ This repository's history starts at 0.5.16.
 
 ## 0.5.3
 
-- The update is started from sala's web sidebar; the app's own update strip is gone.
+- The update is started from sala's web sidebar; the 0.5.2 update strip and its update line were removed. The current app shows a strip again once an update is started (see [docs/records-and-updates.md](docs/records-and-updates.md)).
 
 ## 0.5.2
 
