@@ -24,6 +24,7 @@ A release build needs your own deployment and signing key: see [docs/build.md](d
 
 - [Build and release](docs/build.md)
 - [The sala screen](docs/sala-screen.md)
+- [The page contract](docs/page-bridge.md)
 - [Sign-in](docs/sign-in.md)
 - [The call screen](docs/call-screen.md)
 - [Records and updates](docs/records-and-updates.md)

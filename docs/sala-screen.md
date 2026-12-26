@@ -25,16 +25,7 @@ A link to a board item or canvas opens it in the app's signed-in session, wherev
 
 ## The page bridge
 
-The sala screen talks with the page through `window.salaApp`, added with `WebViewCompat.addWebMessageListener` (not `addJavascriptInterface`) and allowed for the origins `https://board-app.<domain>` and `https://sala-app.<domain>` only. The app's update has a second object, `window.SalaAppBridge` (see [Records and updates](records-and-updates.md)).
-
-- **Name:** `window.salaApp` (constant `SalaBridge.NAME`). The page calls `postMessage(string)` and hears answers on `onmessage`. It should test `window.salaApp` first: it does not exist in a browser, nor in a WebView that cannot take page messages.
-- **Call:** the string `{"type":"call"}` (whitespace outside the quotes is tolerated). The call screen opens and starts the call, asking for the microphone and notification permissions first when they are not granted; nothing happens when a call is already running. The call notification opens the call screen; Back from it returns to the sala screen. No answer: the page learns that the call began only by the phone's own call UI.
-- **Notifications** (`static/v3-push.js` in salamander), written by `JSON.stringify` with the keys in this order, `id` a number the answer repeats:
-  - `{"type":"push","do":"status","id":1}`: are they on?
-  - `{"type":"push","do":"on","id":2,"key":"<the server's public push key>"}`: turn them on.
-  - `{"type":"push","do":"off","id":3}`: turn them off.
-- **Answer:** `{"type":"push","id":2,"on":true,"subscription":{"endpoint":"...","keys":{"p256dh":"...","auth":"..."}}}`. `subscription` is absent when the app holds none. A failed `on` adds `"error"`: `"blocked"` (Android blocks the notifications) or `"failed"`.
-- **Everything else is ignored** (no reply, nothing happens): any other text or type, extra keys, a string over 256 characters, a message from a frame other than the main frame, or from any other origin. The app logs that it ignored one (character count only) under `SalaApp` in logcat and in the probe panel.
+The page talks to the app through `window.salaApp` and `window.SalaAppBridge`, and reads the app's version from the user agent. All of it is in [The page contract](page-bridge.md).
 
 ## Attaching files
 
