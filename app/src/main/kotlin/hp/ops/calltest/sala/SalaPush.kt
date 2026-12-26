@@ -2,6 +2,7 @@ package hp.ops.calltest.sala
 
 import android.content.Context
 import android.util.Log
+import hp.ops.calltest.core.Logs
 import org.unifiedpush.android.connector.FailedReason
 import org.unifiedpush.android.connector.PushService
 import org.unifiedpush.android.connector.UnifiedPush
@@ -30,7 +31,7 @@ object SalaPush {
         override fun saveDistributor(app: Context, distributor: String) = UnifiedPush.saveDistributor(app, distributor)
         override fun register(app: Context, key: String) = UnifiedPush.register(app, vapid = key)
         override fun unregister(app: Context) = UnifiedPush.unregister(app)
-        override fun log(text: String) { Log.i("SalaApp", "push: $text") }
+        override fun log(text: String) { Log.i(Logs.SALA, "push: $text") }
     }
 
     internal var backend: Backend = Real

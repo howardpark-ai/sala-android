@@ -152,6 +152,8 @@ object BrowserSignIn {
         }.toMap()
     }
 
+    fun openFailure(e: Exception): NativeSignIn.Failure = NativeSignIn.Failure(NativeSignIn.Kind.UNEXPECTED, "could not open the browser (${e.javaClass.simpleName})")
+
     // ---- the pickup (run it off the main thread)
 
     fun pickupFailure(status: Int): NativeSignIn.Failure = when (status) {

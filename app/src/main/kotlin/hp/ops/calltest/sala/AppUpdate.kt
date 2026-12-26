@@ -3,6 +3,7 @@ package hp.ops.calltest.sala
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import hp.ops.calltest.R
+import hp.ops.calltest.core.Logs
 import hp.ops.calltest.core.Words
 import java.io.File
 import java.io.IOException
@@ -26,7 +27,7 @@ import org.json.JSONObject
  */
 object AppUpdate {
     /** The logcat tag: `adb logcat -s UpdateCheck` shows one line per step. */
-    const val TAG = "UpdateCheck"
+    const val TAG = Logs.UPDATE
     const val LATEST_PATH = "/app-update/latest"
     const val APK_PATH = "/app-update/apk"
 

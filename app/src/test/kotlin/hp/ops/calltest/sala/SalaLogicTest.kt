@@ -1,5 +1,6 @@
 package hp.ops.calltest.sala
 
+import hp.ops.calltest.core.Logs
 import hp.ops.calltest.core.WithWords
 import java.io.ByteArrayInputStream
 import org.junit.Assert.assertArrayEquals
@@ -56,38 +57,38 @@ class SalaLogicTest : WithWords() {
 
     @Test
     fun redactDropsQueryAndFragment() {
-        assertEquals("https://sala-app.example.test/a/b?…", SalaLogic.redact("https://sala-app.example.test/a/b?x=1"))
-        assertEquals("https://sala-app.example.test/a/b", SalaLogic.redact("https://sala-app.example.test/a/b#frag=secret"))
-        assertEquals("https://sala-app.example.test/a?…", SalaLogic.redact("https://sala-app.example.test/a?x=1#frag"))
-        assertEquals("https://sala-app.example.test/a", SalaLogic.redact("https://sala-app.example.test/a#frag?code=1"))
-        assertEquals("https://sala-app.example.test", SalaLogic.redact("https://sala-app.example.test"))
+        assertEquals("https://sala-app.example.test/a/b?…", Logs.redact("https://sala-app.example.test/a/b?x=1"))
+        assertEquals("https://sala-app.example.test/a/b", Logs.redact("https://sala-app.example.test/a/b#frag=secret"))
+        assertEquals("https://sala-app.example.test/a?…", Logs.redact("https://sala-app.example.test/a?x=1#frag"))
+        assertEquals("https://sala-app.example.test/a", Logs.redact("https://sala-app.example.test/a#frag?code=1"))
+        assertEquals("https://sala-app.example.test", Logs.redact("https://sala-app.example.test"))
     }
 
     @Test
     fun redactKeepsNonDefaultPortOnly() {
-        assertEquals("https://host.example:8443/p?…", SalaLogic.redact("https://host.example:8443/p?q=1"))
-        assertEquals("https://host.example/p", SalaLogic.redact("https://host.example:443/p"))
-        assertEquals("http://host.example:8080", SalaLogic.redact("http://host.example:8080"))
+        assertEquals("https://host.example:8443/p?…", Logs.redact("https://host.example:8443/p?q=1"))
+        assertEquals("https://host.example/p", Logs.redact("https://host.example:443/p"))
+        assertEquals("http://host.example:8080", Logs.redact("http://host.example:8080"))
     }
 
     @Test
     fun redactDropsUserInfo() {
-        assertEquals("https://host.example/p", SalaLogic.redact("https://user:pw@host.example/p"))
+        assertEquals("https://host.example/p", Logs.redact("https://user:pw@host.example/p"))
     }
 
     @Test
     fun redactNeverThrowsOnMalformedText() {
-        assertEquals("", SalaLogic.redact(""))
-        assertEquals("not a url ?…", SalaLogic.redact("not a url ?code=1"))
-        assertEquals("ht tp:// bad", SalaLogic.redact("ht tp:// bad#x"))
-        assertEquals("https://[::1", SalaLogic.redact("https://[::1"))
-        assertEquals("?…", SalaLogic.redact("?code=1"))
+        assertEquals("", Logs.redact(""))
+        assertEquals("not a url ?…", Logs.redact("not a url ?code=1"))
+        assertEquals("ht tp:// bad", Logs.redact("ht tp:// bad#x"))
+        assertEquals("https://[::1", Logs.redact("https://[::1"))
+        assertEquals("?…", Logs.redact("?code=1"))
     }
 
     @Test
     fun redactHidesAnOAuthQuery() {
         val url = "https://accounts.google.com/o/oauth2/v2/auth?client_id=abc&response_type=code&code=4%2F0AfJohXkSECRET&state=STATEVALUE123&scope=openid#access_token=tok"
-        val out = SalaLogic.redact(url)
+        val out = Logs.redact(url)
         assertEquals("https://accounts.google.com/o/oauth2/v2/auth?…", out)
         assertFalse("code=" in out)
         assertFalse("state=" in out)
@@ -196,11 +197,11 @@ class SalaLogicTest : WithWords() {
     fun redactHidesAppSignInParameters() {
         assertEquals(
             "https://sala-app.example.test/app-signin/google?…",
-            SalaLogic.redact("https://sala-app.example.test/app-signin/google?id_token=TOKEN0123&nonce=NONCE0123"),
+            Logs.redact("https://sala-app.example.test/app-signin/google?id_token=TOKEN0123&nonce=NONCE0123"),
         )
-        assertEquals("https://sala-app.example.test/app-signin/google", SalaLogic.redact("https://sala-app.example.test/app-signin/google#id_token=TOKEN0123"))
+        assertEquals("https://sala-app.example.test/app-signin/google", Logs.redact("https://sala-app.example.test/app-signin/google#id_token=TOKEN0123"))
         // malformed text with no query start: the values still go
-        val odd = SalaLogic.redact("https://sala-app.example.test/app-signin/google&id_token=TOKEN0123&nonce=NONCE0123&code=SECRETCODE&state=STATE0123")
+        val odd = Logs.redact("https://sala-app.example.test/app-signin/google&id_token=TOKEN0123&nonce=NONCE0123&code=SECRETCODE&state=STATE0123")
         for (secret in listOf("TOKEN0123", "NONCE0123", "SECRETCODE", "STATE0123")) assertFalse(secret in odd)
     }
 
