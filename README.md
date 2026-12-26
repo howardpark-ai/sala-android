@@ -28,6 +28,7 @@ A release build needs your own deployment and signing key: see [docs/build.md](d
 - [The call screen](docs/call-screen.md)
 - [Records and updates](docs/records-and-updates.md)
 - [Emulator check](docs/emulator-check.md)
+- [Changelog](CHANGELOG.md)
 
 ## Contributing
 
