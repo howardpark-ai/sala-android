@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          fetch-depth: 2 # a pull request's merge commit and its two parents, for the ktlint step
       - name: Install the Android SDK packages
         if: runner.environment == 'github-hosted'
         run: |
@@ -30,10 +31,16 @@ jobs:
           sdkmanager=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
           yes | "$sdkmanager" --licenses > /dev/null
           "$sdkmanager" --install platform-tools 'platforms;android-37.0' 'build-tools;36.0.0' > /dev/null
-      - name: Run the unit tests
+      - name: Run the unit tests, Android Lint and detekt
         run: |
           export ANDROID_HOME=${ANDROID_HOME:-$HOME/Android/Sdk}
-          ./gradlew --no-daemon --console=plain :app:testDebugUnitTest
+          ./gradlew --no-daemon --console=plain --continue :app:testDebugUnitTest :app:lintDebug detekt
+      # HEAD^1 is the base branch's side of the pull request's merge commit. A push to main has no pull request, so the step is skipped there.
+      - name: ktlint on the lines the pull request adds or moves
+        if: github.event_name == 'pull_request' && !cancelled()
+        run: |
+          export ANDROID_HOME=${ANDROID_HOME:-$HOME/Android/Sdk}
+          bash scripts/ktlint-added-lines.sh HEAD^1
       - name: Take the home folder out of the test report
         if: always()
         run: if [ -d app/build/reports/tests ]; then find app/build/reports/tests -type f -exec sed -i "s#$HOME#~#g" {} +; fi
@@ -45,6 +52,17 @@ jobs:
           path: app/build/reports/tests/testDebugUnitTest
           retention-days: 7
           if-no-files-found: warn
+
+  # hosted: the self-hosted runner has no ShellCheck
+  shellcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: ShellCheck the device scripts
+        run: shellcheck --shell=bash scripts/emulator-check.sh scripts/tap-check.sh
 
   emulator-check:
     needs: unit-tests

@@ -1,0 +1,13 @@
+# On top of detekt's default configuration; its existing findings are in detekt-baseline.xml.
+style:
+  # line length is ktlint's, at the width in .editorconfig
+  MaxLineLength:
+    active: false
+  # The call classes (everything outside sala/) open no network connection. This sees import lines only; a fully qualified
+  # name is caught by CallClassesOpenNoNetworkTest, which holds the same list.
+  # detekt reads `import java.net.*` as `java.net`, so each package is matched with and without a name after it.
+  ForbiddenImport:
+    active: true
+    includes: ['**/src/main/kotlin/hp/ops/calltest/**']
+    excludes: ['**/src/main/kotlin/hp/ops/calltest/sala/**']
+    forbiddenPatterns: '^(java\.net(?!\.URI\b)|javax\.net|java\.nio\.channels|okhttp3|okio|retrofit2|io\.ktor|org\.apache\.http|com\.android\.volley|android\.net(?!\.Uri\b)|android\.webkit|androidx\.webkit|androidx\.credentials|com\.google|hp\.ops\.calltest\.sala)(\..*)?$'

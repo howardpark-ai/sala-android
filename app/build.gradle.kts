@@ -93,6 +93,15 @@ android {
         buildConfig = true
     }
 
+    // errors and warnings fail; a finding already in the baseline does not
+    lint {
+        abortOnError = true
+        warningsAsErrors = true
+        // "a newer version is out": the answer changes on its own, with no change here
+        disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
+        baseline = rootProject.file("config/lint-baseline.xml")
+    }
+
     // the dependency list the Play store reads; this app never goes there
     dependenciesInfo {
         includeInApk = false

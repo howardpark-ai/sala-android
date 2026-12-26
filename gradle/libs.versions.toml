@@ -14,6 +14,8 @@ unifiedpushConnector = "3.3.6"
 unifiedpushEmbeddedFcm = "3.1.0"
 json = "20260814"
 tink = "1.24.0"
+detekt = "1.23.8"
+ktlint = "1.8.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -31,6 +33,8 @@ unifiedpush-embedded-fcm = { module = "org.unifiedpush.android:embedded-fcm-dist
 json = { module = "org.json:json", version.ref = "json" }
 tink = { module = "com.google.crypto.tink:tink", version.ref = "tink" }
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+detekt-cli = { module = "io.gitlab.arturbosch.detekt:detekt-cli", version.ref = "detekt" }
+ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

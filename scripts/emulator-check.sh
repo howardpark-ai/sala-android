@@ -292,7 +292,7 @@ sleep 3
 # the CI browser tests, scripts/sala-test-server.py) and gives it the app's own window.salaApp bridge (TestPage.url), so the page runs in its app mode.
 # BAR=off skips it. SALA_REPO: where the salamander repo is cloned from (default: its public GitHub repo, main).
 bar_check() {
-    local repo=${SALA_REPO:-https://github.com/howardpark-ai/salamander} src=$work/salamander srv_pid= port_web i
+    local repo=${SALA_REPO:-https://github.com/howardpark-ai/salamander} src=$work/salamander srv_pid='' port_web i
     if ! git clone -q --depth 1 "$repo" "$src" 2>"$work/clone.txt"; then fail "bar check: could not clone the salamander repo: $(tail -1 "$work/clone.txt")"; return; fi
     pass "bar check: salamander at $(git -C "$src" log --format=%h -1) cloned"
     if ! (cd "$src/web" && UV_PROJECT_ENVIRONMENT="$work/venv" uv sync -q --frozen --group dev >"$work/uv.txt" 2>&1); then fail "bar check: uv sync failed: $(tail -2 "$work/uv.txt")"; return; fi
@@ -314,7 +314,7 @@ bar_check() {
         a shell am force-stop "$pkg" >/dev/null
         a shell am start -W -n "$pkg/.sala.SalaActivity" --es hp.ops.calltest.sala.TEST_URL "http://10.0.2.2:$port_web/chat?counts=$n-$m" >/dev/null 2>&1
         local name=bar-$dp-$n-$m
-        for i in $(seq 1 ${BAR_TRIES:-8}); do dump "$name"; grep -q 'content-desc="[^"]*"' "$shots/$name.xml" && grep -q "· $n" "$shots/$name.xml" && break; sleep 2; done
+        for i in $(seq 1 "${BAR_TRIES:-8}"); do dump "$name"; grep -q 'content-desc="[^"]*"' "$shots/$name.xml" && grep -q "· $n" "$shots/$name.xml" && break; sleep 2; done
         sleep 2; dump "$name"; shot "$name"
         bar_facts "$name" "$dp" "$n" "$m" "$width"
     done
@@ -388,7 +388,7 @@ retry_check() {
 # After each tap the foreground window is watched for 15 s. LEFT = a browser (or the system's app chooser for a VIEW) is the focused window, or a Chrome task exists, or a VIEW intent to an https
 # address was started. The app's own windows and the sign-in it starts itself (Google's account screens) count as staying: the board must not be handed to a browser.
 link_tap() { # link_tap NAME TEXT_REGEX: reopen the test page, tap the link, print "stay" or "left"; shots/NAME-*.xml,png
-    local name=$1 re=$2 x y f i left= tasks
+    local name=$1 re=$2 x y f i left=''
     a shell am force-stop com.android.chrome >/dev/null 2>&1
     a shell am force-stop "$pkg" >/dev/null
     a shell am start -W -n "$pkg/.sala.SalaActivity" --ez hp.ops.calltest.sala.TEST_PAGE true >/dev/null 2>&1
