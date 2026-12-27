@@ -7,7 +7,6 @@
     <ID>ComplexCondition:NativeSignIn.kt$NativeSignIn$name.isEmpty() || value.isEmpty() || (maxAge != null &amp;&amp; maxAge &lt;= 0)</ID>
     <ID>ComplexCondition:Recognizer.kt$Recognizer$!notReadingReported &amp;&amp; now - startedAt &gt; 10_000 &amp;&amp; current.written &lt; 100_000 &amp;&amp; current.dropped &gt; 0</ID>
     <ID>ComplexCondition:RecognizerPolicy.kt$RecognizerPolicy$onDevice &amp;&amp; code != NO_MATCH &amp;&amp; code != SPEECH_TIMEOUT &amp;&amp; code != BUSY &amp;&amp; failures &gt;= fallbackAfter</ID>
-    <ID>ComplexCondition:SalaActivity.kt$SalaActivity$signInRunning || switching || isFinishing || isDestroyed</ID>
     <ID>ComplexCondition:SalaLogic.kt$SalaLogic$board != null &amp;&amp; item != null &amp;&amp; BOARD_NAME.matches(board) &amp;&amp; ITEM_ID.matches(item)</ID>
     <ID>CyclomaticComplexMethod:AppUpdate.kt$AppUpdate$fun download(site: String = SalaLogic.HOME_URL, cookies: String?, note: Note, target: File, progress: (Long) -&gt; Unit, log: (String) -&gt; Unit, cancel: Cancel = Cancel(), anonymous: Boolean = false): Download</ID>
     <ID>CyclomaticComplexMethod:AppUpdate.kt$AppUpdate$fun statusText(state: State, installedName: String): String</ID>
@@ -20,8 +19,7 @@
     <ID>CyclomaticComplexMethod:Codes.kt$Codes$fun sound(usage: Int, contentType: Int): String</ID>
     <ID>CyclomaticComplexMethod:MicCapture.kt$MicCapture$private fun read(current: Session)</ID>
     <ID>CyclomaticComplexMethod:RecognizerPolicy.kt$RecognizerPolicy$fun onError(code: Int, onDevice: Boolean, sessionAgeMs: Long): Next</ID>
-    <ID>CyclomaticComplexMethod:SalaActivity.kt$SalaActivity$override fun onCreate(savedInstanceState: Bundle?)</ID>
-    <ID>CyclomaticComplexMethod:SalaActivity.kt$SalaActivity$private fun startScreen(saved: Bundle?, testUrl: String?, testPage: String?)</ID>
+    <ID>CyclomaticComplexMethod:StartRouter.kt$StartRouter$fun start( fresh: Boolean, restore: () -&gt; String?, redirect: (() -&gt; Unit)?, testUrl: String?, testPage: (() -&gt; Unit)?, )</ID>
     <ID>CyclomaticComplexMethod:TestCall.kt$TestCall$private fun tick()</ID>
     <ID>EmptyFunctionBlock:AppErrorReportTest.kt$AppErrorReportTest.&lt;no name provided&gt;${}</ID>
     <ID>EmptyFunctionBlock:MemoryPrefs.kt$MemoryPrefs${}</ID>
@@ -39,16 +37,18 @@
     <ID>FunctionOnlyReturningConstant:TestPage.kt$TestPage$@Suppress("UNUSED_PARAMETER") fun originOf(url: String): String?</ID>
     <ID>FunctionOnlyReturningConstant:TestPage.kt$TestPage$@Suppress("UNUSED_PARAMETER") fun updateSite(intent: Intent): String?</ID>
     <ID>FunctionOnlyReturningConstant:TestPage.kt$TestPage$@Suppress("UNUSED_PARAMETER") fun url(intent: Intent): String?</ID>
-    <ID>LargeClass:SalaActivity.kt$SalaActivity : Activity</ID>
     <ID>LongMethod:MainActivity.kt$MainActivity$private fun build(): View</ID>
-    <ID>LongMethod:SalaActivity.kt$SalaActivity$override fun onCreate(savedInstanceState: Bundle?)</ID>
     <ID>LongParameterList:AppErrorReport.kt$AppErrorReport$(kind: String, code: Int, path: String, app: String, sdk: Int, retry: Boolean, tClientMs: Long)</ID>
     <ID>LongParameterList:AppUpdate.kt$AppUpdate$( archivePackage: String?, archiveCode: Long, ownPackage: String, noteCode: Int, installedCode: Long, installedSigners: Set&lt;String&gt;, archiveSigners: Set&lt;String&gt;, )</ID>
     <ID>LongParameterList:AppUpdate.kt$AppUpdate$(input: java.io.InputStream, out: java.io.OutputStream, digest: MessageDigest, limit: Long, cancel: Cancel, progress: (Long) -&gt; Unit, chunk: Int = 64 * 1024)</ID>
     <ID>LongParameterList:AppUpdate.kt$AppUpdate$(site: String = SalaLogic.HOME_URL, cookies: String?, note: Note, target: File, progress: (Long) -&gt; Unit, log: (String) -&gt; Unit, cancel: Cancel = Cancel(), anonymous: Boolean = false)</ID>
     <ID>LongParameterList:AppUpdateTest.kt$AppUpdateTest$( pkg: String? = "app.me", code: Long = 12, own: String = "app.me", noteCode: Int = 12, installed: Long = 11, mine: Set&lt;String&gt; = setOf("aa"), theirs: Set&lt;String&gt; = setOf("aa"), )</ID>
     <ID>LongParameterList:FileChooser.kt$FileChooserLogic$(ok: Boolean, photo: String?, photoBytes: Long, data: String?, clip: List&lt;String?&gt;, ownPackage: String)</ID>
+    <ID>LongParameterList:IntentStart.kt$( saved: Bundle?, intent: Intent, web: WebView, main: Handler, testUrl: String?, onRedirect: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:PageRules.kt$PageRules$( private val router: StartRouter, private val probe: ProbeLog, private val signIn: SignInController, private val reporter: ErrorReporter, private val paste: ImagePaste, private val openOutside: (String) -&gt; Unit, private val onMain: (() -&gt; Unit) -&gt; Unit, )</ID>
     <ID>LongParameterList:SalaHttp.kt$SalaHttp$( url: String, method: String, connectMs: Int, readMs: Int = connectMs, headers: Map&lt;String, String&gt; = emptyMap(), open: (URL) -&gt; HttpURLConnection = { it.openConnection() as HttpURLConnection }, )</ID>
+    <ID>LongParameterList:SignInController.kt$SignInController$( private val device: SignInDevice, private val screens: Screens, private val router: StartRouter, private val later: Later, private val log: (String) -&gt; Unit, private val status: (String) -&gt; Unit, private val signInStore: BrowserSignIn.KeyValue, private val signedOutStore: BrowserSignIn.KeyValue, private val calls: SignInCalls = SignInCalls(), private val now: () -&gt; Long = System::currentTimeMillis, )</ID>
+    <ID>LongParameterList:StartRouter.kt$StartRouter$( private val page: PageView, private val screens: Screens, private val later: Later, private val log: (String) -&gt; Unit, private val report: (kind: String, code: Int, url: String?) -&gt; Unit, private val alive: () -&gt; Boolean, private val signIn: () -&gt; SignInController, )</ID>
     <ID>LoopWithTooManyJumpStatements:AppUpdate.kt$AppUpdate$while</ID>
     <ID>LoopWithTooManyJumpStatements:MicCapture.kt$MicCapture$while</ID>
     <ID>MagicNumber:AppErrorReport.kt$AppErrorReport$20</ID>
@@ -166,32 +166,25 @@
     <ID>MagicNumber:RecordUpload.kt$RecordUpload$403</ID>
     <ID>MagicNumber:RecordUpload.kt$RecordUpload$413</ID>
     <ID>MagicNumber:RecordUpload.kt$RecordUpload$415</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$1000</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$10f</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$11f</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$12</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$120</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$14f</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$16</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$16f</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$200</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$20f</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$24</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$3000</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$33</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$4</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$48</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$6</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$8</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity$8000</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity.&lt;no name provided&gt;$200</ID>
-    <ID>MagicNumber:SalaActivity.kt$SalaActivity.&lt;no name provided&gt;$404</ID>
     <ID>MagicNumber:SalaHttp.kt$SalaHttp$200</ID>
     <ID>MagicNumber:SalaHttp.kt$SalaHttp$299</ID>
     <ID>MagicNumber:SalaHttp.kt$SalaHttp$400</ID>
     <ID>MagicNumber:SalaLogic.kt$SalaLogic$3</ID>
     <ID>MagicNumber:SalaLogic.kt$SalaLogic$443</ID>
     <ID>MagicNumber:SalaLogic.kt$SalaLogic$8192</ID>
+    <ID>MagicNumber:SalaViews.kt$SalaViews$10f</ID>
+    <ID>MagicNumber:SalaViews.kt$SalaViews$11f</ID>
+    <ID>MagicNumber:SalaViews.kt$SalaViews$12</ID>
+    <ID>MagicNumber:SalaViews.kt$SalaViews$120</ID>
+    <ID>MagicNumber:SalaViews.kt$SalaViews$14f</ID>
+    <ID>MagicNumber:SalaViews.kt$SalaViews$16</ID>
+    <ID>MagicNumber:SalaViews.kt$SalaViews$16f</ID>
+    <ID>MagicNumber:SalaViews.kt$SalaViews$20f</ID>
+    <ID>MagicNumber:SalaViews.kt$SalaViews$24</ID>
+    <ID>MagicNumber:SalaViews.kt$SalaViews$4</ID>
+    <ID>MagicNumber:SalaViews.kt$SalaViews$48</ID>
+    <ID>MagicNumber:SalaViews.kt$SalaViews$6</ID>
+    <ID>MagicNumber:SalaViews.kt$SalaViews$8</ID>
     <ID>MagicNumber:Summary.kt$Summary.Companion$1000</ID>
     <ID>MagicNumber:Summary.kt$Summary.Companion$3600</ID>
     <ID>MagicNumber:Summary.kt$Summary.Companion$500</ID>
@@ -208,7 +201,6 @@
     <ID>NestedBlockDepth:AppUpdate.kt$AppUpdate$fun fileMatches(file: File, note: Note): Boolean</ID>
     <ID>NestedBlockDepth:AppUpdater.kt$AppUpdater$private fun install(file: File, note: AppUpdate.Note, token: AppUpdate.Cancel)</ID>
     <ID>NestedBlockDepth:MicCapture.kt$MicCapture$private fun read(current: Session)</ID>
-    <ID>NestedBlockDepth:SalaActivity.kt$SalaActivity$override fun onCreate(savedInstanceState: Bundle?)</ID>
     <ID>ReturnCount:AppErrorReport.kt$AppErrorReport.Store$@Synchronized fun allow(): Boolean</ID>
     <ID>ReturnCount:AppUpdate.kt$AppUpdate$fun download(site: String = SalaLogic.HOME_URL, cookies: String?, note: Note, target: File, progress: (Long) -&gt; Unit, log: (String) -&gt; Unit, cancel: Cancel = Cancel(), anonymous: Boolean = false): Download</ID>
     <ID>ReturnCount:AppUpdate.kt$AppUpdate$fun verifyArchive( archivePackage: String?, archiveCode: Long, ownPackage: String, noteCode: Int, installedCode: Long, installedSigners: Set&lt;String&gt;, archiveSigners: Set&lt;String&gt;, ): Problem?</ID>
@@ -221,17 +213,13 @@
     <ID>ReturnCount:BrowserSignIn.kt$BrowserSignIn$fun onRedirect(url: String?, pending: Pending?, now: Long): Step</ID>
     <ID>ReturnCount:BrowserSignIn.kt$BrowserSignIn$private fun redirectParams(url: String?): Map&lt;String, String&gt;?</ID>
     <ID>ReturnCount:Events.kt$Event.Companion$fun decode(line: String): Event?</ID>
+    <ID>ReturnCount:KeyboardImages.kt$KeyboardImages$fun onCommit(info: InputContentInfoCompat, flags: Int): Boolean</ID>
     <ID>ReturnCount:MicCapture.kt$MicCapture$@SuppressLint("MissingPermission") fun start(): Boolean</ID>
+    <ID>ReturnCount:PageRules.kt$PageRules$fun intercept(url: String, path: String?, report: () -&gt; String?): Served?</ID>
+    <ID>ReturnCount:PageRules.kt$PageRules$fun overrides(url: String, mainFrame: Boolean, redirect: Boolean): Boolean</ID>
     <ID>ReturnCount:Recognizer.kt$Recognizer$@RequiresApi(Build.VERSION_CODES.TIRAMISU) private fun create(): SpeechRecognizer?</ID>
     <ID>ReturnCount:RecognizerPolicy.kt$RecognizerPolicy$fun onError(code: Int, onDevice: Boolean, sessionAgeMs: Long): Next</ID>
     <ID>ReturnCount:ResumePolicy.kt$ResumePolicy$fun shouldResume(mode: Int, nowMs: Long): Boolean</ID>
-    <ID>ReturnCount:SalaActivity.kt$SalaActivity$override fun onNewIntent(intent: Intent)</ID>
-    <ID>ReturnCount:SalaActivity.kt$SalaActivity$private fun backToChat(): Boolean</ID>
-    <ID>ReturnCount:SalaActivity.kt$SalaActivity$private fun onCommit(info: InputContentInfoCompat, flags: Int): Boolean</ID>
-    <ID>ReturnCount:SalaActivity.kt$SalaActivity$private fun onNonce(reply: NativeSignIn.Reply)</ID>
-    <ID>ReturnCount:SalaActivity.kt$SalaActivity$private fun startSignIn(deliberate: Boolean)</ID>
-    <ID>ReturnCount:SalaActivity.kt$SalaActivity.&lt;no name provided&gt;$override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse?</ID>
-    <ID>ReturnCount:SalaActivity.kt$SalaActivity.&lt;no name provided&gt;$override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean</ID>
     <ID>ReturnCount:SalaBridge.kt$SalaBridge$fun parse(message: String?): Request?</ID>
     <ID>ReturnCount:SalaLogic.kt$SalaLogic$fun boardPage(url: String?): String?</ID>
     <ID>ReturnCount:SalaLogic.kt$SalaLogic$fun isChatPage(url: String?, testOrigin: String? = null): Boolean</ID>
@@ -246,28 +234,35 @@
     <ID>ReturnCount:SalaLogic.kt$SalaLogic$private fun shellPage(url: String?): String?</ID>
     <ID>ReturnCount:SalaNotice.kt$SalaNotice.Companion$fun target(url: String): String</ID>
     <ID>ReturnCount:SalaPush.kt$SalaPush$fun subscription(context: Context): PushSubscriptionKeys?</ID>
+    <ID>ReturnCount:SignInController.kt$SignInController$fun start(deliberate: Boolean)</ID>
+    <ID>ReturnCount:SignInController.kt$SignInController$private fun onNonce(reply: NativeSignIn.Reply)</ID>
     <ID>ReturnCount:Speaker.kt$Speaker$private fun onReady(status: Int)</ID>
+    <ID>ReturnCount:StartRouter.kt$StartRouter$fun back(): Boolean</ID>
+    <ID>ReturnCount:StartRouter.kt$StartRouter$private fun backToChat(): Boolean</ID>
     <ID>ReturnCount:TestCall.kt$TestCall$private fun tick()</ID>
     <ID>SpreadOperator:Words.kt$Words$(*Array(args.size) { args[it].toString() })</ID>
+    <ID>SwallowedException:AndroidSignInDevice.kt$AndroidSignInDevice$e: GoogleIdTokenParsingException</ID>
     <ID>SwallowedException:AppErrorReport.kt$AppErrorReport$e: Exception</ID>
     <ID>SwallowedException:MainActivity.kt$MainActivity$e: Exception</ID>
-    <ID>SwallowedException:SalaActivity.kt$SalaActivity$e: GoogleIdTokenParsingException</ID>
     <ID>TooGenericExceptionCaught:AppErrorReport.kt$AppErrorReport$e: Exception</ID>
     <ID>TooGenericExceptionCaught:AppUpdater.kt$AppUpdater$e: Exception</ID>
     <ID>TooGenericExceptionCaught:AppUpdater.kt$AppUpdater.Companion$e: Exception</ID>
     <ID>TooGenericExceptionCaught:CallService.kt$CallService$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:FileAttachController.kt$FileAttachController$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:KeyboardImages.kt$KeyboardImages$e: Exception</ID>
     <ID>TooGenericExceptionCaught:KeyboardWebView.kt$KeyboardWebView$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MainActivity.kt$MainActivity$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MicCapture.kt$MicCapture$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PageRules.kt$PageRules$e: Exception</ID>
     <ID>TooGenericExceptionCaught:PushUnsubscribe.kt$PushUnsubscribe$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Recognizer.kt$Recognizer$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:SalaActivity.kt$SalaActivity$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:SalaActivity.kt$SalaActivity.&lt;no name provided&gt;$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SalaApp.kt$SalaApp$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SalaPush.kt$SalaPush$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SignInController.kt$SignInController$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Speaker.kt$Speaker$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SpeechModels.kt$SpeechModels$e: Exception</ID>
     <ID>TooGenericExceptionCaught:TestCall.kt$TestCall$e: Exception</ID>
+    <ID>TooManyFunctions:AndroidSignInDevice.kt$AndroidSignInDevice : SignInDevice</ID>
     <ID>TooManyFunctions:AppUpdate.kt$AppUpdate</ID>
     <ID>TooManyFunctions:AppUpdater.kt$AppUpdater</ID>
     <ID>TooManyFunctions:BrowserSignIn.kt$BrowserSignIn</ID>
@@ -275,9 +270,12 @@
     <ID>TooManyFunctions:NativeSignIn.kt$NativeSignIn</ID>
     <ID>TooManyFunctions:Recognizer.kt$Recognizer</ID>
     <ID>TooManyFunctions:Recognizer.kt$Recognizer$Listener : RecognitionListener</ID>
-    <ID>TooManyFunctions:SalaActivity.kt$SalaActivity : Activity</ID>
+    <ID>TooManyFunctions:SalaActivity.kt$SalaActivity : ComponentActivityActions</ID>
     <ID>TooManyFunctions:SalaLogic.kt$SalaLogic</ID>
     <ID>TooManyFunctions:SalaPush.kt$SalaPush</ID>
+    <ID>TooManyFunctions:SalaViews.kt$SalaViews : Screens</ID>
+    <ID>TooManyFunctions:SignInController.kt$SignInController</ID>
+    <ID>TooManyFunctions:StartRouter.kt$StartRouter</ID>
     <ID>TooManyFunctions:TestCall.kt$TestCall</ID>
     <ID>UtilityClassWithPublicConstructor:WithWords.kt$WithWords</ID>
   </CurrentIssues>

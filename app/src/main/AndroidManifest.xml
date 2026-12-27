@@ -57,7 +57,6 @@
     <application
         android:name=".SalaApp"
         android:allowBackup="false"
-        android:enableOnBackInvokedCallback="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
@@ -65,8 +64,8 @@
         android:usesCleartextTraffic="false">
 
         <!-- sala in a WebView, opened from the launcher through the activity-alias below. singleTask: one instance whatever starts it. The browser sign-in's answer reaches it two ways: the Auth Tab's
-             result (no filter needed) and, where the browser has no Auth Tab, the VIEW filter below. The Back button is handled in onBackPressed (WebView
-             history); predictive back would bypass it (the application turns it off). -->
+             result (no filter needed) and, where the browser has no Auth Tab, the VIEW filter below. The Back button goes to the screen's
+             OnBackPressedCallback (the panel, then the WebView history). -->
         <activity
             android:name=".screen.SalaActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density"
@@ -116,8 +115,10 @@
 
         <!-- The call screen: opened by the call notification and by the page's call request (sala bridge). Not exported, no launcher entry.
              singleTop: the notification's intent reaches a screen that is already on top instead of stacking another. -->
+        <!-- The call screen still handles Back in onBackPressed, which predictive back would skip. -->
         <activity
             android:name=".call.MainActivity"
+            android:enableOnBackInvokedCallback="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:exported="false"
             android:launchMode="singleTop" />
