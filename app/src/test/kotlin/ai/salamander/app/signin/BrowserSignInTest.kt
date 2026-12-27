@@ -83,9 +83,9 @@ class BrowserSignInTest : WithWords() {
     @Test
     fun theStartAddressCarriesTheChallengeAndTheStateAndNeverTheVerifier() {
         val url = BrowserSignIn.startUrl(pending)
-        assertEquals("https://board-app.example.test/app-signin/start?c=$challenge&s=$state", url)
+        assertEquals("https://board-app.example.test/app-signin/start?c=$challenge&s=$state&r=link", url)
         assertFalse(verifier in url)
-        assertEquals("http://x/app-signin/start?c=$challenge&s=$state", BrowserSignIn.startUrl(pending, "http://x"))
+        assertEquals("http://x/app-signin/start?c=$challenge&s=$state&r=link", BrowserSignIn.startUrl(pending, "http://x"))
     }
 
     @Test
@@ -103,7 +103,7 @@ class BrowserSignInTest : WithWords() {
     // ---- the redirect
 
     private fun redirect(c: String? = code, s: String? = state) =
-        "hp.ops.calltest.trial://signin?" + listOfNotNull(c?.let { "code=$it" }, s?.let { "state=$it" }).joinToString("&")
+        "https://board-app.example.test/app-signin/done#" + listOfNotNull(c?.let { "code=$it" }, s?.let { "state=$it" }).joinToString("&")
 
     @Test
     fun theRightRedirectGivesTheCodeAndTheVerifier() {
@@ -121,9 +121,20 @@ class BrowserSignInTest : WithWords() {
         assertEquals("state mismatch (older sign-in)", why(redirect(s = "OTHER_0123456789abcdef")))
         assertEquals("state mismatch (older sign-in)", why(redirect(s = null)))
         assertEquals("state mismatch (older sign-in)", why(redirect(s = state + "x")))
-        assertEquals("not the sign-in redirect", why("evil.scheme://signin?code=$code&state=$state"))
-        assertEquals("not the sign-in redirect", why("hp.ops.calltest.trial://other?code=$code&state=$state"))
-        assertEquals("not the sign-in redirect", why("hp.ops.calltest.trial://signin"))
+        for (address in listOf(
+            "hp.ops.calltest.trial://signin?code=$code&state=$state", // the old scheme: any app can claim it
+            "http://board-app.example.test/app-signin/done#code=$code&state=$state",
+            "https://evil.example.test/app-signin/done#code=$code&state=$state",
+            "https://board-app.example.test.evil.test/app-signin/done#code=$code&state=$state",
+            "https://someone@board-app.example.test/app-signin/done#code=$code&state=$state",
+            "https://board-app.example.test:8443/app-signin/done#code=$code&state=$state",
+            "https://board-app.example.test/app-signin/done/x#code=$code&state=$state",
+            "https://board-app.example.test/app-signin/done?code=$code&state=$state",
+            "https://board-app.example.test/app-signin/done",
+        )) {
+            assertEquals(address, "not the sign-in redirect", why(address))
+        }
+        assertFalse(BrowserSignIn.isRedirect("hp.ops.calltest.trial://signin?code=$code&state=$state"))
         assertEquals("not the sign-in redirect", why("not a url ::"))
         assertEquals("not the sign-in redirect", why(null))
         // nothing was started by this app (a fresh process, a link from a web page): the code is of no use and nothing happens
