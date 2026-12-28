@@ -2,6 +2,7 @@ package ai.salamander.app.signin
 
 import ai.salamander.app.core.WithWords
 import ai.salamander.app.screen.SalaLogic
+import android.content.pm.verify.domain.DomainVerificationUserState
 import androidx.browser.auth.AuthTabIntent
 import com.sun.net.httpserver.HttpServer
 import org.junit.Assert.assertEquals
@@ -187,7 +188,7 @@ class BrowserSignInTest : WithWords() {
 
     @Test
     fun anyOtherAuthTabResultEndsTheSignInAndNamesNoCodeOrAddress() {
-        for (result in listOf(AuthTabIntent.RESULT_VERIFICATION_FAILED, AuthTabIntent.RESULT_VERIFICATION_TIMED_OUT, AuthTabIntent.RESULT_UNKNOWN_CODE, 77)) {
+        for (result in listOf(AuthTabIntent.RESULT_UNKNOWN_CODE, 77)) {
             val end = BrowserSignIn.onAuthResult(result, redirect(), pending, now) as BrowserSignIn.Step.End
             assertEquals("the browser sign-in could not finish (result $result), tap sign in again", end.failure.message)
             assertFalse(code in end.failure.message)
@@ -196,9 +197,32 @@ class BrowserSignInTest : WithWords() {
     }
 
     @Test
-    fun theTwoAuthResultConstantsAreTheLibrarys() {
+    fun theAuthResultConstantsAreTheLibrarys() {
         assertEquals(AuthTabIntent.RESULT_OK, BrowserSignIn.AUTH_RESULT_OK)
         assertEquals(AuthTabIntent.RESULT_CANCELED, BrowserSignIn.AUTH_RESULT_CANCELED)
+        assertEquals(AuthTabIntent.RESULT_VERIFICATION_FAILED, BrowserSignIn.AUTH_RESULT_VERIFICATION_FAILED)
+        assertEquals(AuthTabIntent.RESULT_VERIFICATION_TIMED_OUT, BrowserSignIn.AUTH_RESULT_VERIFICATION_TIMED_OUT)
+    }
+
+    // ---- an app link Android has not verified: a plain line and no other way back
+
+    @Test
+    fun anUnverifiedLinkEndsTheSignInWithAPlainLine() {
+        for (result in listOf(AuthTabIntent.RESULT_VERIFICATION_FAILED, AuthTabIntent.RESULT_VERIFICATION_TIMED_OUT)) {
+            val end = BrowserSignIn.onAuthResult(result, redirect(), pending, now) as BrowserSignIn.Step.End
+            assertEquals(BrowserSignIn.LINK_NOT_VERIFIED, end.failure.message)
+        }
+        assertEquals(BrowserSignIn.LINK_NOT_VERIFIED, BrowserSignIn.openFailure(BrowserSignIn.LinkNotVerified()).message)
+        assertEquals("could not open the browser (IllegalStateException)", BrowserSignIn.openFailure(IllegalStateException()).message)
+    }
+
+    @Test
+    fun onlyAVerifiedOrHandPickedHostWithLinkHandlingOnCounts() {
+        assertTrue(BrowserSignIn.linkHandled(true, DomainVerificationUserState.DOMAIN_STATE_VERIFIED))
+        assertTrue(BrowserSignIn.linkHandled(true, DomainVerificationUserState.DOMAIN_STATE_SELECTED))
+        assertFalse(BrowserSignIn.linkHandled(true, DomainVerificationUserState.DOMAIN_STATE_NONE))
+        assertFalse(BrowserSignIn.linkHandled(true, null))
+        assertFalse(BrowserSignIn.linkHandled(false, DomainVerificationUserState.DOMAIN_STATE_VERIFIED))
     }
 
     @Test
@@ -318,7 +342,7 @@ class BrowserSignInTest : WithWords() {
         BrowserSignIn.save(store, older)
         val newer = BrowserSignIn.Pending(verifier, state, now + 1000) // the second tap replaces the first
         BrowserSignIn.save(store, newer)
-        val step = BrowserSignIn.onRedirect("hp.ops.calltest.trial://signin?code=$code&state=OLDERSTATE_0123456789ab", BrowserSignIn.load(store), now + 2000)
+        val step = BrowserSignIn.onRedirect(redirect(s = "OLDERSTATE_0123456789ab"), BrowserSignIn.load(store), now + 2000)
         assertEquals(BrowserSignIn.STATE_MISMATCH, (step as BrowserSignIn.Step.Ignore).why)
         assertEquals("sign-in: browser redirect ignored (state mismatch (older sign-in))", BrowserSignIn.Log.redirectIgnored(step.why))
         assertEquals(state, BrowserSignIn.load(store)?.state) // still the newer one

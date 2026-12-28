@@ -72,14 +72,17 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
-            <!-- The browser sign-in's redirect hp.ops.calltest.trial://signin?code=..&state=.. (the server's default scheme). Anyone can send this
-                 intent: the app acts only while a sign-in it started is open and the state matches, and the code is of use only with the verifier
-                 kept in memory here (BrowserSignIn). -->
-            <intent-filter>
+            <!-- The browser sign-in's answer: https://<app host>/app-signin/done#code=..&state=.., an Android App Link verified against
+                 https://<app host>/.well-known/assetlinks.json, so only an app signed with this key receives it. Any web page can still link to it:
+                 the app acts only while a sign-in it started is open and the state matches, and the code is of use only with the verifier kept
+                 here (BrowserSignIn). -->
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="hp.ops.calltest.trial" android:host="signin" />
+                <data android:scheme="https" />
+                <data android:host="${appHost}" />
+                <data android:path="/app-signin/done" />
             </intent-filter>
             <!-- A board link tapped outside the app (Slack, mail): Android App Links, verified against
                  https://<board host>/.well-known/assetlinks.json. Only the three boards' item and canvas paths, and "/" for the
