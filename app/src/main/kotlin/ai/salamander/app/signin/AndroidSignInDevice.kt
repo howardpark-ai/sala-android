@@ -156,7 +156,12 @@ class AndroidSignInDevice(
             tab.intent.setPackage(choice.pkg)
             authTabCode = SalaLogic.nextAuthTabCode(authTabCode)
             // the browser checks the link against the host's assetlinks.json itself
-            tab.launch(launchers.getValue(authTabCode), address, BrowserSignIn.REDIRECT_HOST, BrowserSignIn.REDIRECT_PATH)
+            tab.launch(
+                launchers.getValue(authTabCode),
+                address,
+                BrowserSignIn.REDIRECT_HOST,
+                BrowserSignIn.REDIRECT_PATH,
+            )
         } else {
             // the redirect returns through the VIEW intent filter (onNewIntent), so Android has to have verified it
             if (!linkHandled()) throw BrowserSignIn.LinkNotVerified()
@@ -170,7 +175,11 @@ class AndroidSignInDevice(
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
         val state = activity.getSystemService(DomainVerificationManager::class.java)
             ?.getDomainVerificationUserState(activity.packageName)
-        return state != null && BrowserSignIn.linkHandled(state.isLinkHandlingAllowed, state.hostToStateMap[BrowserSignIn.REDIRECT_HOST])
+        return state != null &&
+            BrowserSignIn.linkHandled(
+                state.isLinkHandlingAllowed,
+                state.hostToStateMap[BrowserSignIn.REDIRECT_HOST],
+            )
     }
 
     /** The installed Custom Tabs providers, Chrome and Chrome Beta named too in case. */

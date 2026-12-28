@@ -71,7 +71,9 @@ class SignInControllerTest {
         rig.signIn.start(deliberate = false)
         rig.device.work()
         val state = BrowserSignIn.load(rig.signInStore)!!.state
-        rig.signIn.onRedirect("https://board-app.example.test/app-signin/done#code=abc&state=$state")
+        rig.signIn.onRedirect(
+            "https://board-app.example.test/app-signin/done#code=abc&state=$state",
+        )
         assertNull(BrowserSignIn.load(rig.signInStore))
         rig.device.work()
         assertEquals("signed in", rig.status)

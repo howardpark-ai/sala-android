@@ -272,6 +272,11 @@ class LinkTargetTest : WithWords() {
         assertEquals(listOf(Hosts.APP_HOST), signIn.values("data", "android:host"))
         assertEquals(listOf("/app-signin/done"), signIn.values("data", "android:path"))
         assertEquals(emptyList<String>(), signIn.values("data", "android:pathPrefix"))
-        assertEquals(setOf("https"), filters.flatMap { it.values("data", "android:scheme") }.toSet())
+        assertEquals(
+            setOf("https"),
+            filters.flatMap {
+                it.values("data", "android:scheme")
+            }.toSet(),
+        )
     }
 }

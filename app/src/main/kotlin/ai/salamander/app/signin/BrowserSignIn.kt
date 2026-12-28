@@ -92,7 +92,8 @@ object BrowserSignIn {
 
     /** The address the Custom Tab opens. The challenge and state are url-safe already. */
     fun startUrl(pending: Pending, site: String = SalaLogic.HOME_URL): String =
-        "$site/app-signin/start?c=${challenge(pending.verifier)}&s=${pending.state}&r=link" // r=link: answer on the app link
+        // r=link: answer on the app link
+        "$site/app-signin/start?c=${challenge(pending.verifier)}&s=${pending.state}&r=link"
 
     fun pickupBody(code: String, verifier: String): String =
         "code=" + URLEncoder.encode(code, "UTF-8") + "&verifier=" + URLEncoder.encode(verifier, "UTF-8")
@@ -103,8 +104,15 @@ object BrowserSignIn {
     fun isRedirect(url: String?): Boolean = redirectUri(url) != null
 
     private fun redirectUri(url: String?): URI? {
-        val uri = try { URI(url.orEmpty()) } catch (_: Exception) { null }
-        return uri?.takeIf { it.scheme == "https" && it.rawAuthority == REDIRECT_HOST && it.rawPath == REDIRECT_PATH }
+        val uri = try {
+            URI(url.orEmpty())
+        } catch (_: Exception) {
+            null
+        }
+        return uri?.takeIf {
+            it.scheme == "https" && it.rawAuthority == REDIRECT_HOST &&
+                it.rawPath == REDIRECT_PATH
+        }
     }
 
     sealed class Step {
@@ -141,7 +149,8 @@ object BrowserSignIn {
     const val AUTH_RESULT_VERIFICATION_FAILED = 2
     const val AUTH_RESULT_VERIFICATION_TIMED_OUT = 3
 
-    const val LINK_NOT_VERIFIED = "this phone has not verified the app's sign-in link, so the browser sign-in cannot finish"
+    const val LINK_NOT_VERIFIED =
+        "this phone has not verified the app's sign-in link, so the browser sign-in cannot finish"
 
     /**
      * What the Auth Tab's answer means for the [pending] sign-in. [url] is the redirect the tab returned (null unless [resultCode] is OK); an OK answer goes
@@ -151,14 +160,23 @@ object BrowserSignIn {
     fun onAuthResult(resultCode: Int, url: String?, pending: Pending?, now: Long): Step = when {
         resultCode == AUTH_RESULT_OK -> onRedirect(url, pending, now)
         pending == null -> Step.Ignore("no sign-in open")
-        resultCode == AUTH_RESULT_CANCELED -> Step.End(NativeSignIn.Failure(NativeSignIn.Kind.UNEXPECTED, "the browser sign-in was closed, tap sign in again"))
-        resultCode == AUTH_RESULT_VERIFICATION_FAILED || resultCode == AUTH_RESULT_VERIFICATION_TIMED_OUT ->
+
+        resultCode == AUTH_RESULT_CANCELED -> Step.End(
+            NativeSignIn.Failure(
+                NativeSignIn.Kind.UNEXPECTED,
+                "the browser sign-in was closed, tap sign in again",
+            ),
+        )
+
+        resultCode == AUTH_RESULT_VERIFICATION_FAILED ||
+            resultCode == AUTH_RESULT_VERIFICATION_TIMED_OUT ->
             Step.End(NativeSignIn.Failure(NativeSignIn.Kind.UNEXPECTED, LINK_NOT_VERIFIED))
         else -> Step.End(NativeSignIn.Failure(NativeSignIn.Kind.UNEXPECTED, "the browser sign-in could not finish (result $resultCode), tap sign in again"))
     }
 
     private fun redirectParams(url: String?): Map<String, String>? {
-        val fragment = redirectUri(url)?.rawFragment ?: return null // after "#": the values never reach a server
+        // after "#": the values never reach a server
+        val fragment = redirectUri(url)?.rawFragment ?: return null
         return fragment.split('&').mapNotNull { part ->
             val eq = part.indexOf('=')
             if (eq <= 0) null else part.substring(0, eq) to (try { URLDecoder.decode(part.substring(eq + 1), "UTF-8") } catch (_: Exception) { return null })
@@ -170,14 +188,19 @@ object BrowserSignIn {
     const val DOMAIN_STATE_VERIFIED = 2
 
     /** Whether Android (12 and later) hands the link to this app: link handling is on for it and the host is verified, or picked by hand. */
-    fun linkHandled(allowed: Boolean, hostState: Int?): Boolean = allowed && (hostState == DOMAIN_STATE_VERIFIED || hostState == DOMAIN_STATE_SELECTED)
+    fun linkHandled(allowed: Boolean, hostState: Int?): Boolean =
+        allowed && (hostState == DOMAIN_STATE_VERIFIED || hostState == DOMAIN_STATE_SELECTED)
 
     /** Thrown before a tab opens whose answer could not come back. */
     class LinkNotVerified : Exception()
 
     fun openFailure(e: Exception): NativeSignIn.Failure = NativeSignIn.Failure(
         NativeSignIn.Kind.UNEXPECTED,
-        if (e is LinkNotVerified) LINK_NOT_VERIFIED else "could not open the browser (${e.javaClass.simpleName})",
+        if (e is LinkNotVerified) {
+            LINK_NOT_VERIFIED
+        } else {
+            "could not open the browser (${e.javaClass.simpleName})"
+        },
     )
 
     // ---- the pickup (run it off the main thread)
