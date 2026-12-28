@@ -95,7 +95,17 @@ jobs:
           enable-cache: false
       - name: Test the port claim
         run: bash scripts/emulator-check-test.sh
+      # the answer frame check's stub server: a pinned commit of the board's public repository
+      - name: Check out the stackshot stub server
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: howardpark-ai/stackshot
+          ref: be4f3665b4b16f72244c43b7288dec1d6ca28b9b
+          path: stackshot-stub
+          persist-credentials: false
       - name: Run the emulator check
+        env:
+          STACKSHOT_DIR: ${{ github.workspace }}/stackshot-stub
         run: bash scripts/emulator-check.sh
       - name: Take the home folder out of the emulator log
         if: always()
