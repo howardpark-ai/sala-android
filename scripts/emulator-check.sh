@@ -9,6 +9,8 @@
 # A fourth check (RETRY=off skips it) launches with a first page that cannot load and taps the failed-start screen's retry button (see docs/emulator-check.md, "Failed start check").
 # A fifth check (TAP=off skips it, scripts/tap-check.sh) taps a notification with the app open, in the background, stopped by the system and closed: the item
 # must show with no chat screen in between, and Back must land on the chat (see docs/emulator-check.md, "Tap check").
+# A sixth check (FRAME=off skips it, run after the second) opens the board's answer frame from a throwaway stub server of a stackshot checkout (STACKSHOT_DIR),
+# presses its two sample items and reads the recorded answers back (see docs/emulator-check.md, "Answer frame check").
 # Prints PASS/FAIL lines; exit 0 only when every check passed. Screenshots, uiautomator dumps and the emulator log go to SHOTS_DIR.
 # Every FAIL line also saves, as SHOTS_DIR/fail-N-*: the line, the screen, the emulator's logcat and the check servers' logs, with secret values masked.
 #
@@ -49,6 +51,8 @@ emu_pid=
 web_pid=
 retry_pid=
 tap_pid=
+frame_pid=
+frame_port=8765
 adb_port=
 serial=
 a() { "$adb" -s "$serial" "$@"; }
@@ -67,7 +71,16 @@ cleanup() {
     if [ -n "$web_pid" ] && [[ "$(readlink "/proc/$web_pid/exe" 2>/dev/null)" == */python* ]] && grep -qa sala-test-server "/proc/$web_pid/cmdline" 2>/dev/null; then kill "$web_pid" 2>/dev/null; fi
     if [ -n "$retry_pid" ] && [[ "$(readlink "/proc/$retry_pid/exe" 2>/dev/null)" == */python* ]] && grep -qa retry-test-server "/proc/$retry_pid/cmdline" 2>/dev/null; then kill "$retry_pid" 2>/dev/null; fi
     if [ -n "$tap_pid" ] && [[ "$(readlink "/proc/$tap_pid/exe" 2>/dev/null)" == */python* ]] && grep -qa tap-test-server "/proc/$tap_pid/cmdline" 2>/dev/null; then kill "$tap_pid" 2>/dev/null; fi
+    frame_stop
     rm -rf -- "${work:?}"
+}
+# the answer frame's stub: SIGTERM to its uv, which passes it on to the python; waits until the port is closed
+frame_stop() {
+    if [ -n "$frame_pid" ] && [[ "$(readlink "/proc/$frame_pid/exe" 2>/dev/null)" == */uv ]] && grep -qa answer_frame_stub "/proc/$frame_pid/cmdline" 2>/dev/null; then
+        kill "$frame_pid" 2>/dev/null
+        for _ in $(seq 1 20); do port_free "$frame_port" && break; sleep 0.5; done
+    fi
+    frame_pid=
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
@@ -86,7 +99,7 @@ mask() {
 evidence() { # evidence MESSAGE: what there was at a failure, before the next step changes it (the request logs go with $work, the logcat with the emulator)
     local p=$shots/fail-$fails f
     echo "$1" | mask >"$p-what.txt"
-    for f in "$work"/{tap,retry}-requests.txt "$work"/{web,tap-server,retry-server}.log; do
+    for f in "$work"/{tap,retry}-requests.txt "$work"/{web,tap-server,retry-server,frame-stub}.log; do
         if [ -f "$f" ]; then mask <"$f" >"$p-${f##*/}"; fi
     done
     own_emulator || return 0 # no emulator of this run to ask
@@ -348,6 +361,100 @@ bar_facts() { # bar_facts NAME DP N M WIDTH_PX: the bar's boxes from the WebView
     else fail "bar $dp dp: the tab bar's Chat and Overview run over each other or off the screen"; fi
 }
 [ "${BAR:-on}" = off ] || bar_check
+
+# ---- the answer frame (FRAME=off skips): one board item's question and buttons as a page of its own, inside the app's WebView
+# The server is stackshot's tests/answer_frame_stub.py from the checkout in STACKSHOT_DIR (the workflow pins its commit): a throwaway board with two sample items
+# that signs its own made-up person in by a redirect, so the app is given no session. The debug build loads the frame through TestPage.url.
+frame_record() { # frame_record N: the answers recorded on item N as "choice/who" words, "none" when there is none; who is "own" for the stub's person
+    curl -fsS -m 10 -H "Host: 10.0.2.2:$frame_port" "http://127.0.0.1:$frame_port/stub/record/$1" |
+        python3 -I -c 'import json, sys; d = json.load(sys.stdin); print(" ".join(a["choice"] + "/" + ("own" if a["by"] == d["person"]["id"] else "other") for a in d["answers"]) or "none")'
+}
+frame_recorded() { # frame_recorded N WANT: item N's record becomes WANT within 30 s
+    for _ in $(seq 1 30); do [ "$(frame_record "$1")" = "$2" ] && return 0; sleep 1; done
+    return 1
+}
+frame_shows() { # frame_shows NAME TEXT...: the screen's tree comes to hold every TEXT; SHOTS/NAME.xml,png
+    local name=$1 text missing
+    shift
+    for _ in $(seq 1 15); do
+        dump "$name"
+        missing=
+        for text in "$@"; do grep -qF "$text" "$shots/$name.xml" || missing=$text; done
+        [ -z "$missing" ] && break
+        sleep 2
+    done
+    shot "$name"
+    [ -z "$missing" ]
+}
+frame_tap() { # frame_tap NAME REGEX: tap the first node matching REGEX that is on the screen, scrolling down to it when needed
+    local x y
+    for _ in 1 2 3 4; do
+        dump "$1"
+        read -r x y < <(nodes "$shots/$1.xml" | grep -E "$2" | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' |
+            awk '$3 > $1 && $4 > $2 && $4 <= 2300 {printf "%d %d\n", ($1 + $3) / 2, ($2 + $4) / 2; exit}')
+        if [ -n "${x:-}" ]; then a shell input tap "$x" "$y"; return 0; fi
+        a shell input swipe 540 1700 540 1100 300 >/dev/null
+        sleep 2
+    done
+    return 1
+}
+frame_open() { # frame_open N: a fresh start of the app on item N's frame, which must show its three options with nothing recorded yet
+    a shell am force-stop "$pkg" >/dev/null
+    a shell am start -W -n "$pkg/.sala.SalaActivity" --es hp.ops.calltest.sala.TEST_URL "'http://10.0.2.2:$frame_port/items/$1/answer-frame?lang=en'" >/dev/null 2>&1
+    if frame_shows "frame-$1" "Wait for the next release" "Ship it now" "Drop the feature" && [ "$(frame_record "$1")" = none ]; then
+        pass "answer frame: item $1 renders in the app with its three options, nothing recorded yet"
+    else fail "answer frame: item $1 did not render its options, or already holds an answer (see $shots/frame-$1.xml)"; return 1; fi
+    sleep 2 # the frame's buttons stay off for half a second after they are drawn
+}
+frame_answered() { # frame_answered N CHOICE: the record holds CHOICE by the stub's person, once, and the frame shows the recorded answer
+    if frame_recorded "$1" "$2/own"; then pass "answer frame: item $1 recorded $2 under the signed-in person"
+    else fail "answer frame: item $1 should have recorded $2 under the signed-in person; record: $(frame_record "$1")"; return; fi
+    if frame_shows "frame-$1-answered" "Answered by"; then pass "answer frame: item $1 shows the recorded answer"
+    else fail "answer frame: item $1 does not show the recorded answer (see $shots/frame-$1-answered.xml)"; fi
+}
+frame_items() {
+    # item 1: one press answers
+    if frame_open 1; then
+        if frame_tap frame-1-press '(text|content-desc)="[^"]*Ship it now'; then frame_answered 1 Ship
+        else fail "answer frame: item 1 has no Ship button on the screen"; fi
+    fi
+    # item 2 sends a draft, folded under "Message to paste": open and read it, then a pick records nothing and turns Confirm on, and Confirm answers.
+    # The pick taps the card's visible description: its radio button is a few pixels on the card's corner, and a tap there misses.
+    frame_open 2 || return
+    if ! { frame_tap frame-2-open 'text="Message to paste"' && frame_shows frame-2-draft "the text this answer sends"; }; then
+        fail "answer frame: item 2's draft does not open (see $shots/frame-2-draft.xml)"; return
+    fi
+    if ! frame_tap frame-2-pick 'text="Drop the feature"'; then fail "answer frame: item 2 has no Drop card on the screen"; return; fi
+    sleep 3
+    dump frame-2-picked
+    shot frame-2-picked
+    if nodes "$shots/frame-2-picked.xml" | grep -E 'text="Confirm"' | grep -qF 'enabled="true"' && [ "$(frame_record 2)" = none ]; then
+        pass "answer frame: item 2's pick turns Confirm on and records nothing"
+    else fail "answer frame: after the pick item 2's Confirm is not on, or an answer is already recorded (see $shots/frame-2-picked.xml)"; return; fi
+    if frame_tap frame-2-confirm '(text|content-desc)="Confirm"'; then frame_answered 2 Drop
+    else fail "answer frame: item 2 has no Confirm button on the screen"; fi
+}
+frame_check() {
+    local dir=${STACKSHOT_DIR:-} log=$work/frame-stub.log ready="ready http://10.0.2.2:$frame_port/items/1/answer-frame?lang=en"
+    if [ -z "$dir" ]; then
+        if [ -n "${CI:-}" ]; then fail "answer frame: STACKSHOT_DIR is not set"
+        else echo "SKIP answer frame check: set STACKSHOT_DIR to a stackshot checkout"; fi
+        return
+    fi
+    # the stub's port is fixed, so runs side by side take turns
+    if ! { exec 5>"$locks/frame-$frame_port" && flock -w 600 5; }; then fail "answer frame: port $frame_port stayed claimed by another run"; return; fi
+    (cd "$dir" && UV_PROJECT_ENVIRONMENT="$work/venv-stub" exec uv run --locked --project . --only-group tests python tests/answer_frame_stub.py --port "$frame_port" --host 10.0.2.2) >"$log" 2>&1 5>&- &
+    frame_pid=$!
+    for _ in $(seq 1 180); do grep -qxF "$ready" "$log" && break; kill -0 "$frame_pid" 2>/dev/null || break; sleep 1; done
+    if grep -qxF "$ready" "$log"; then
+        pass "answer frame: stub server ready (stackshot at $(git -C "$dir" log --format=%h -1))"
+        frame_items
+    else fail "answer frame: the stub server did not start: $(tail -3 "$log")"; fi
+    frame_stop
+    port_free "$frame_port" || fail "answer frame: the stub server still listens on port $frame_port after it was stopped"
+    exec 5>&-
+}
+[ "${FRAME:-on}" = off ] || frame_check
 
 # ---- the failed-start screen (RETRY=off skips): a launch whose first page cannot load shows the retry screen, and its button asks for the page again
 # The debug build loads http://10.0.2.2:PORT/chat (TEST_URL) with PORT closed on this host: the load is refused, so the app must show its own failed-start title
