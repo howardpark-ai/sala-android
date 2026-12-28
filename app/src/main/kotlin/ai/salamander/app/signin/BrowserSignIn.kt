@@ -1,5 +1,6 @@
 package ai.salamander.app.signin
 
+import ai.salamander.app.screen.Hosts
 import ai.salamander.app.screen.SalaLogic
 import java.net.URI
 import java.net.URLDecoder
@@ -11,15 +12,17 @@ import java.util.Base64
 /**
  * The browser sign-in, the fallback when the native one cannot start (off the tailnet, Cloudflare Access answers the nonce call with a redirect):
  * a Chrome Auth Tab (a Custom Tab where the browser has no Auth Tab) opens the server's `/app-signin/start`, the person signs in there (Access's page, Google), the server answers with a redirect to
- * `hp.ops.calltest.trial://signin?code=..&state=..`, and the app trades the one-time code and its PKCE verifier for the session cookies at
+ * the app's verified link `https://<app host>/app-signin/done#code=..&state=..`, and the app trades the one-time code and its PKCE verifier for the session cookies at
  * `POST /app-signin/pickup` (RFC 8252, RFC 7636). No Android classes, so the JVM tests run it. Server side: salamander web/src/sala_web/appsignin.py.
  *
- * A code lives 60 s and works once, and only with the verifier kept here, so an app that claims the same scheme gets nothing usable; a redirect with
+ * Android ties that link to this app's signing certificate (the host's `/.well-known/assetlinks.json`), so no other app can claim it, and there is no other
+ * way back: where the link is not verified the sign-in fails with a plain line. A code lives 60 s and works once, and only with the verifier kept here; a redirect with
  * another state, or while no sign-in is open, is ignored. No function puts a code, verifier, state or cookie value into a message.
  */
 object BrowserSignIn {
-    const val REDIRECT_SCHEME = "hp.ops.calltest.trial" // the server's default (SALA_APP_SIGNIN_SCHEME overrides it; it is not set in production)
-    const val REDIRECT_HOST = "signin"
+    /** The link the answer comes back on. The manifest's filter names the same host and path, and the server's link address must be this host. */
+    const val REDIRECT_HOST = Hosts.APP_HOST
+    const val REDIRECT_PATH = "/app-signin/done"
 
     /** A sign-in left open longer than this is dead: its verifier is dropped and a new one may start. */
     const val PENDING_TTL_MS = 300_000L
@@ -89,15 +92,28 @@ object BrowserSignIn {
 
     /** The address the Custom Tab opens. The challenge and state are url-safe already. */
     fun startUrl(pending: Pending, site: String = SalaLogic.HOME_URL): String =
-        "$site/app-signin/start?c=${challenge(pending.verifier)}&s=${pending.state}"
+        // r=link: answer on the app link
+        "$site/app-signin/start?c=${challenge(pending.verifier)}&s=${pending.state}&r=link"
 
     fun pickupBody(code: String, verifier: String): String =
         "code=" + URLEncoder.encode(code, "UTF-8") + "&verifier=" + URLEncoder.encode(verifier, "UTF-8")
 
     // ---- the redirect
 
-    /** True when [url] is an address of the sign-in redirect (the scheme and host, nothing else counts). */
-    fun isRedirect(url: String?): Boolean = url != null && url.startsWith("$REDIRECT_SCHEME://$REDIRECT_HOST")
+    /** True when [url] is the sign-in's link: https, exactly the app's host (no port or user) and the path. */
+    fun isRedirect(url: String?): Boolean = redirectUri(url) != null
+
+    private fun redirectUri(url: String?): URI? {
+        val uri = try {
+            URI(url.orEmpty())
+        } catch (_: Exception) {
+            null
+        }
+        return uri?.takeIf {
+            it.scheme == "https" && it.rawAuthority == REDIRECT_HOST &&
+                it.rawPath == REDIRECT_PATH
+        }
+    }
 
     sealed class Step {
         /** Trade [code] and [verifier] at the pickup. */
@@ -127,9 +143,14 @@ object BrowserSignIn {
 
     // ---- the Auth Tab's answer
 
-    /** `AuthTabIntent.RESULT_OK` and `RESULT_CANCELED` (the unit tests check they are the library's values; this file takes no Android class). */
+    /** `AuthTabIntent`'s result codes (the unit tests check they are the library's values; this file takes no Android class). */
     const val AUTH_RESULT_OK = -1
     const val AUTH_RESULT_CANCELED = 0
+    const val AUTH_RESULT_VERIFICATION_FAILED = 2
+    const val AUTH_RESULT_VERIFICATION_TIMED_OUT = 3
+
+    const val LINK_NOT_VERIFIED =
+        "this phone has not verified the app's sign-in link, so the browser sign-in cannot finish"
 
     /**
      * What the Auth Tab's answer means for the [pending] sign-in. [url] is the redirect the tab returned (null unless [resultCode] is OK); an OK answer goes
@@ -139,21 +160,48 @@ object BrowserSignIn {
     fun onAuthResult(resultCode: Int, url: String?, pending: Pending?, now: Long): Step = when {
         resultCode == AUTH_RESULT_OK -> onRedirect(url, pending, now)
         pending == null -> Step.Ignore("no sign-in open")
-        resultCode == AUTH_RESULT_CANCELED -> Step.End(NativeSignIn.Failure(NativeSignIn.Kind.UNEXPECTED, "the browser sign-in was closed, tap sign in again"))
+
+        resultCode == AUTH_RESULT_CANCELED -> Step.End(
+            NativeSignIn.Failure(
+                NativeSignIn.Kind.UNEXPECTED,
+                "the browser sign-in was closed, tap sign in again",
+            ),
+        )
+
+        resultCode == AUTH_RESULT_VERIFICATION_FAILED ||
+            resultCode == AUTH_RESULT_VERIFICATION_TIMED_OUT ->
+            Step.End(NativeSignIn.Failure(NativeSignIn.Kind.UNEXPECTED, LINK_NOT_VERIFIED))
         else -> Step.End(NativeSignIn.Failure(NativeSignIn.Kind.UNEXPECTED, "the browser sign-in could not finish (result $resultCode), tap sign in again"))
     }
 
     private fun redirectParams(url: String?): Map<String, String>? {
-        val uri = try { URI(url ?: return null) } catch (_: Exception) { return null }
-        if (uri.scheme != REDIRECT_SCHEME || uri.host != REDIRECT_HOST) return null
-        val query = uri.rawQuery ?: return null
-        return query.split('&').mapNotNull { part ->
+        // after "#": the values never reach a server
+        val fragment = redirectUri(url)?.rawFragment ?: return null
+        return fragment.split('&').mapNotNull { part ->
             val eq = part.indexOf('=')
             if (eq <= 0) null else part.substring(0, eq) to (try { URLDecoder.decode(part.substring(eq + 1), "UTF-8") } catch (_: Exception) { return null })
         }.toMap()
     }
 
-    fun openFailure(e: Exception): NativeSignIn.Failure = NativeSignIn.Failure(NativeSignIn.Kind.UNEXPECTED, "could not open the browser (${e.javaClass.simpleName})")
+    /** `DomainVerificationUserState.DOMAIN_STATE_SELECTED` and `DOMAIN_STATE_VERIFIED`. */
+    const val DOMAIN_STATE_SELECTED = 1
+    const val DOMAIN_STATE_VERIFIED = 2
+
+    /** Whether Android (12 and later) hands the link to this app: link handling is on for it and the host is verified, or picked by hand. */
+    fun linkHandled(allowed: Boolean, hostState: Int?): Boolean =
+        allowed && (hostState == DOMAIN_STATE_VERIFIED || hostState == DOMAIN_STATE_SELECTED)
+
+    /** Thrown before a tab opens whose answer could not come back. */
+    class LinkNotVerified : Exception()
+
+    fun openFailure(e: Exception): NativeSignIn.Failure = NativeSignIn.Failure(
+        NativeSignIn.Kind.UNEXPECTED,
+        if (e is LinkNotVerified) {
+            LINK_NOT_VERIFIED
+        } else {
+            "could not open the browser (${e.javaClass.simpleName})"
+        },
+    )
 
     // ---- the pickup (run it off the main thread)
 

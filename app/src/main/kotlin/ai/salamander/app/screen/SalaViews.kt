@@ -49,11 +49,22 @@ class SalaViews(private val activity: Activity, web: View, private val actions: 
     private val menu = menu()
     private val signInBarUpdate = updateControls(0, Gravity.END).apply { visibility = View.GONE }
 
-    // the update controls under the button show and hide with it, whoever sets the visibility
+    private val signInBarNote = linkNote(Gravity.END)
+    private val signedOutNote = linkNote(Gravity.CENTER)
+
+    override var linkNoteShown = false
+        set(value) {
+            field = value
+            signInBarNote.show(value && signInButtonShown)
+            signedOutNote.show(value)
+        }
+
+    // the update controls and the link note under the button show and hide with it, whoever sets the visibility
     private val signInButton = object : Button(activity) {
         override fun setVisibility(visibility: Int) {
             super.setVisibility(visibility)
             signInBarUpdate.visibility = visibility
+            signInBarNote.visibility = if (linkNoteShown) visibility else View.GONE
         }
     }.apply {
         setText(R.string.sign_in)
@@ -71,6 +82,7 @@ class SalaViews(private val activity: Activity, web: View, private val actions: 
     private val signedOutScreen = overlay(clickable = true).apply {
         addView(title(R.string.signed_out_title, 20f))
         addView(action(R.string.signed_out_sign_in) { actions.signIn() }, below(24))
+        addView(signedOutNote)
         addView(updateControls(12, Gravity.CENTER))
     }
     private val failedScreen = overlay(clickable = true).apply {
@@ -148,6 +160,7 @@ class SalaViews(private val activity: Activity, web: View, private val actions: 
             setBackgroundColor(Color.parseColor(DARK))
             addView(handle, LinearLayout.LayoutParams(MATCH_PARENT, dp(HANDLE_DP)))
             addView(signInButton, signInSize)
+            addView(signInBarNote, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             addView(signInBarUpdate, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             addView(banner.view, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             addView(stage, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
@@ -189,6 +202,12 @@ class SalaViews(private val activity: Activity, web: View, private val actions: 
             addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             visibility = View.GONE
         }
+    }
+
+    private fun linkNote(textGravity: Int) = title(R.string.sign_in_link_not_verified, 14f).apply {
+        gravity = textGravity
+        setPadding(dp(24), dp(8), dp(24), dp(8))
+        visibility = View.GONE
     }
 
     /** One update button with its status line under it; a tap is the updater's own. */

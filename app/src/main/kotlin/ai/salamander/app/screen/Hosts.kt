@@ -4,7 +4,7 @@ import ai.salamander.app.BuildConfig
 
 /**
  * The hosts and boards the app knows. The domain and the board names are a deployment's own, so they come in through [BuildConfig]
- * (app/build.gradle.kts). The build also reads the [BOARD_HOST] line of this file for the manifest's link filter.
+ * (app/build.gradle.kts). The build also reads the [BOARD_HOST] and [APP_HOST] lines of this file for the manifest's link filters.
  */
 object Hosts {
     /**

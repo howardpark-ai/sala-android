@@ -238,6 +238,7 @@ class LinkTargetTest : WithWords() {
         // the source manifest with its placeholders filled as app/build.gradle.kts fills them
         var source = File("src/main/AndroidManifest.xml").readText()
             .replace("\${boardHost}", Hosts.BOARD_HOST)
+            .replace("\${appHost}", Hosts.APP_HOST)
         boards.forEachIndexed { index, board ->
             source = source.replace("\${board${index + 1}}", board)
         }
@@ -247,8 +248,8 @@ class LinkTargetTest : WithWords() {
             getElementsByTagName(tag).let { list -> (0 until list.length).map { (list.item(it) as Element).getAttribute(attribute) }.filter { it.isNotEmpty() } }
 
         val links = filters.filter { "https" in it.values("data", "android:scheme") }
-        assertEquals(1, links.size)
-        val filter = links.single()
+        assertEquals(2, links.size)
+        val filter = links.single { Hosts.BOARD_HOST in it.values("data", "android:host") }
         assertEquals("true", filter.getAttribute("android:autoVerify"))
         assertEquals(listOf("android.intent.action.VIEW"), filter.values("action", "android:name"))
         assertEquals(
@@ -264,5 +265,18 @@ class LinkTargetTest : WithWords() {
         for (path in listOf("/ui/login", "/authorize", "/consent", "/app-signin/start", "/cdn-cgi/access/callback")) {
             assertTrue(path, path !in exact && prefixes.none { path.startsWith(it) })
         }
+        // the sign-in's answer: one verified address on the app's own host, and no custom scheme that another app could claim
+        val signIn = links.single { it !== filter }
+        assertEquals("true", signIn.getAttribute("android:autoVerify"))
+        assertEquals(listOf("https"), signIn.values("data", "android:scheme"))
+        assertEquals(listOf(Hosts.APP_HOST), signIn.values("data", "android:host"))
+        assertEquals(listOf("/app-signin/done"), signIn.values("data", "android:path"))
+        assertEquals(emptyList<String>(), signIn.values("data", "android:pathPrefix"))
+        assertEquals(
+            setOf("https"),
+            filters.flatMap {
+                it.values("data", "android:scheme")
+            }.toSet(),
+        )
     }
 }

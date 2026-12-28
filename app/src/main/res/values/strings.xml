@@ -4,6 +4,7 @@
     <string name="copy_report">copy report</string>
     <string name="switch_account">switch account</string>
     <string name="sign_in">sign in</string>
+    <string name="sign_in_link_not_verified">This phone could not verify the sign-in link, so sign-in did not finish; try again later, or allow the link under Settings > Apps > sala > Open by default.</string>
     <string name="signed_out_title">로그아웃했습니다</string>
     <string name="signed_out_sign_in">로그인</string>
     <string name="signed_out_update">앱 업데이트 확인</string>

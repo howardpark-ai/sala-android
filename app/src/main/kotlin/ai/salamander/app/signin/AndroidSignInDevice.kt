@@ -5,7 +5,9 @@ import ai.salamander.app.push.PushUnsubscribe
 import ai.salamander.app.push.SalaPush
 import ai.salamander.app.screen.SalaLogic
 import android.content.Intent
+import android.content.pm.verify.domain.DomainVerificationManager
 import android.net.Uri
+import android.os.Build
 import android.os.CancellationSignal
 import android.os.Handler
 import android.webkit.CookieManager
@@ -153,12 +155,31 @@ class AndroidSignInDevice(
             val tab = AuthTabIntent.Builder().setEphemeralBrowsingEnabled(ephemeral).build()
             tab.intent.setPackage(choice.pkg)
             authTabCode = SalaLogic.nextAuthTabCode(authTabCode)
-            tab.launch(launchers.getValue(authTabCode), address, BrowserSignIn.REDIRECT_SCHEME)
+            // the browser checks the link against the host's assetlinks.json itself
+            tab.launch(
+                launchers.getValue(authTabCode),
+                address,
+                BrowserSignIn.REDIRECT_HOST,
+                BrowserSignIn.REDIRECT_PATH,
+            )
         } else {
-            // the redirect returns through the VIEW intent filter (onNewIntent)
+            // the redirect returns through the VIEW intent filter (onNewIntent), so Android has to have verified it
+            if (!linkHandled()) throw BrowserSignIn.LinkNotVerified()
             CustomTabsIntent.Builder().setEphemeralBrowsingEnabled(ephemeral).build()
                 .launchUrl(activity, address)
         }
+    }
+
+    // Android 10 and 11 cannot be asked: there an unverified link stays in the browser, on the server's page that says so
+    private fun linkHandled(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
+        val state = activity.getSystemService(DomainVerificationManager::class.java)
+            ?.getDomainVerificationUserState(activity.packageName)
+        return state != null &&
+            BrowserSignIn.linkHandled(
+                state.isLinkHandlingAllowed,
+                state.hostToStateMap[BrowserSignIn.REDIRECT_HOST],
+            )
     }
 
     /** The installed Custom Tabs providers, Chrome and Chrome Beta named too in case. */

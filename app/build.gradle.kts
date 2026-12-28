@@ -38,17 +38,21 @@ val releaseDeployment: Deployment? = deploymentFile.takeIf { it.isFile }?.let { 
     Deployment(domain, boards)
 }
 
-// the board's browser host is named once, in Hosts.kt: the manifest's link filter takes it from that line
-val boardHostLabel: String = run {
+// the board's browser host and the app's own host are each named once, in Hosts.kt: the manifest's link filters take them from those lines
+fun hostLabel(name: String): String {
     val hosts = fileTree("src/main/kotlin").matching { include("**/screen/Hosts.kt") }.singleFile
-    val line = Regex("""const val BOARD_HOST = "([a-z0-9-]+)[.]\$\{BuildConfig[.]DOMAIN\}"""")
-    requireNotNull(line.find(hosts.readText())) { "$hosts: no BOARD_HOST line" }.groupValues[1]
+    val line = Regex("""const val $name = "([a-z0-9-]+)[.]\$\{BuildConfig[.]DOMAIN\}"""")
+    return requireNotNull(line.find(hosts.readText())) { "$hosts: no $name line" }.groupValues[1]
 }
+
+val boardHostLabel = hostLabel("BOARD_HOST")
+val appHostLabel = hostLabel("APP_HOST")
 
 fun ApplicationBuildType.deployment(value: Deployment) {
     buildConfigField("String", "DOMAIN", "\"${value.domain}\"")
     buildConfigField("String", "BOARDS", "\"${value.boards.joinToString("|")}\"")
     manifestPlaceholders["boardHost"] = "$boardHostLabel.${value.domain}"
+    manifestPlaceholders["appHost"] = "$appHostLabel.${value.domain}"
     value.boards.forEachIndexed { index, board -> manifestPlaceholders["board${index + 1}"] = board }
 }
 
@@ -63,8 +67,8 @@ android {
         applicationId = "hp.ops.calltest"
         minSdk = 29
         targetSdk = 36
-        versionCode = 29
-        versionName = "0.5.17"
+        versionCode = 30
+        versionName = "0.5.18"
         buildConfigField("String", "WEB_CLIENT_ID", "\"$webClientId\"")
     }
 
