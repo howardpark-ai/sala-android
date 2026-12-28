@@ -121,6 +121,7 @@ class SignInController(
         }
         move(SignInState.Event.STARTED)
         screens.signInButtonShown = false
+        screens.linkNoteShown = false
         status("signing in")
         log(NativeSignIn.Log.nonceRequested() + if (deliberate) " (on request)" else "")
         call({ calls.nonce() }, ::onNonce)
@@ -212,6 +213,7 @@ class SignInController(
                 pending = null
                 move(SignInState.Event.STARTED)
                 screens.signInButtonShown = false
+                screens.linkNoteShown = false
                 status("signing in")
                 log(BrowserSignIn.Log.pickupSent())
                 call({ calls.pickup(step.code, step.verifier) }, ::onSession)
@@ -223,6 +225,8 @@ class SignInController(
         move(SignInState.Event.ENDED)
         log(NativeSignIn.Log.failed(failure))
         status(if (failure.quiet) "not signed in" else failure.message)
+        // the status line is in the probe panel, which starts closed
+        screens.linkNoteShown = failure.message == BrowserSignIn.LINK_NOT_VERIFIED
         // the signed-out screen's own button is the way to try again
         if (signedOut()) return showSignedOut()
         screens.signInButtonShown = true
@@ -242,6 +246,7 @@ class SignInController(
         pending = null // a browser sign-in left open must not come back as a session
         router.dropTarget() // nor may a page asked for before the log out
         lastSignInOkAt = null
+        screens.linkNoteShown = false
         // push stops first: the server is told while the cookie is still valid
         device.endPush(device.cookie())
         device.clearCookies {}

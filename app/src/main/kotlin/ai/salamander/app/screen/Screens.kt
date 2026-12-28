@@ -6,6 +6,9 @@ interface Screens {
     var failedShown: Boolean
     var signedOutShown: Boolean
     var signInButtonShown: Boolean
+
+    /** The line that says the sign-in link is not verified: beside the sign-in button, and on the signed-out screen. */
+    var linkNoteShown: Boolean
 }
 
 /** What the rules ask of the page's view. */

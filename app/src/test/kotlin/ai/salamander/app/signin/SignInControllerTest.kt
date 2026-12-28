@@ -65,6 +65,42 @@ class SignInControllerTest {
     }
 
     @Test
+    fun anUnverifiedLinkIsSaidOnTheSignInScreenUntilTheNextTry() {
+        val rig = Rig()
+        rig.nonce = failure(NativeSignIn.Kind.NETWORK)
+        rig.device.browserError = BrowserSignIn.LinkNotVerified()
+        rig.signIn.start(deliberate = true)
+        rig.device.work()
+        assertTrue(rig.screens.signInButtonShown)
+        assertTrue(rig.screens.linkNoteShown)
+        rig.device.browserError = null
+        rig.signIn.start(deliberate = true)
+        assertFalse(rig.screens.linkNoteShown)
+    }
+
+    @Test
+    fun anAuthTabThatCouldNotVerifyTheLinkSaysItOnTheSignedOutScreenToo() {
+        val rig = Rig()
+        rig.signIn.logout()
+        rig.nonce = failure(NativeSignIn.Kind.NETWORK)
+        rig.signIn.start(deliberate = true)
+        rig.device.work()
+        rig.signIn.onAuthResult(BrowserSignIn.AUTH_RESULT_VERIFICATION_FAILED, null)
+        assertTrue(rig.screens.signedOutShown)
+        assertTrue(rig.screens.linkNoteShown)
+    }
+
+    @Test
+    fun anotherFailureDoesNotBlameTheLink() {
+        val rig = Rig()
+        rig.nonce = failure(NativeSignIn.Kind.NETWORK)
+        rig.device.browserError = IllegalStateException("none")
+        rig.signIn.start(deliberate = true)
+        rig.device.work()
+        assertFalse(rig.screens.linkNoteShown)
+    }
+
+    @Test
     fun theRedirectPicksTheSessionUp() {
         val rig = Rig()
         rig.nonce = failure(NativeSignIn.Kind.NETWORK)

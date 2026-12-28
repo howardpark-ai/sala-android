@@ -11,6 +11,7 @@ internal class FakeScreens : Screens {
     override var failedShown = false
     override var signedOutShown = false
     override var signInButtonShown = false
+    override var linkNoteShown = false
 }
 
 /** A page view with a history: a load adds an entry, as a WebView does once it commits. */
