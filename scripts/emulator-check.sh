@@ -418,11 +418,19 @@ frame_items() {
         if frame_tap frame-1-press '(text|content-desc)="[^"]*Ship it now'; then frame_answered 1 Ship
         else fail "answer frame: item 1 has no Ship button on the screen"; fi
     fi
-    # item 2 sends a draft: a pick opens the text and records nothing, then Confirm answers
+    # item 2 sends a draft, folded under "Message to paste": open and read it, then a pick records nothing and turns Confirm on, and Confirm answers.
+    # The pick taps the card's visible description: its radio button is a few pixels on the card's corner, and a tap there misses.
     frame_open 2 || return
-    if ! frame_tap frame-2-pick '(text|content-desc)="[^"]*Drop the feature'; then fail "answer frame: item 2 has no Drop card on the screen"; return; fi
-    if frame_shows frame-2-picked "the text this answer sends" && sleep 3 && [ "$(frame_record 2)" = none ]; then pass "answer frame: item 2's pick shows the draft and records nothing"
-    else fail "answer frame: after the pick item 2 does not show its draft, or an answer is already recorded (see $shots/frame-2-picked.xml)"; return; fi
+    if ! { frame_tap frame-2-open 'text="Message to paste"' && frame_shows frame-2-draft "the text this answer sends"; }; then
+        fail "answer frame: item 2's draft does not open (see $shots/frame-2-draft.xml)"; return
+    fi
+    if ! frame_tap frame-2-pick 'text="Drop the feature"'; then fail "answer frame: item 2 has no Drop card on the screen"; return; fi
+    sleep 3
+    dump frame-2-picked
+    shot frame-2-picked
+    if nodes "$shots/frame-2-picked.xml" | grep -E 'text="Confirm"' | grep -qF 'enabled="true"' && [ "$(frame_record 2)" = none ]; then
+        pass "answer frame: item 2's pick turns Confirm on and records nothing"
+    else fail "answer frame: after the pick item 2's Confirm is not on, or an answer is already recorded (see $shots/frame-2-picked.xml)"; return; fi
     if frame_tap frame-2-confirm '(text|content-desc)="Confirm"'; then frame_answered 2 Drop
     else fail "answer frame: item 2 has no Confirm button on the screen"; fi
 }

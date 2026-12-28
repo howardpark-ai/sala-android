@@ -100,7 +100,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: howardpark-ai/stackshot
-          ref: be4f3665b4b16f72244c43b7288dec1d6ca28b9b
+          ref: 56afd9c58e9001ad1321118ed04bbef566c39d37
           path: stackshot-stub
           persist-credentials: false
       - name: Run the emulator check
