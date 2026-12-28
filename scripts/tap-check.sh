@@ -1,3 +1,4 @@
+# shellcheck disable=SC2154 # sourced by emulator-check.sh, which sets the names listed below
 # tap-check.sh   Sourced by emulator-check.sh (TAP=off skips it): a tapped "your move" notification, from the tap until the item is on the screen, and where
 # Back goes. The tap is the intent the notification sends (SalaNotifications: NEW_TASK and the OPEN extra). The pages are scripts/tap-test-server.py on this
 # host (http://10.0.2.2:PORT, the debug build's TEST_URL seam): the chat answers after 1 s, an item after 3 s. The screen is read from screenshots taken on

@@ -1,0 +1,7 @@
+root = true
+
+[*.{kt,kts}]
+indent_size = 4
+max_line_length = 100
+# the Kotlin coding conventions, as kotlin.code.style=official in gradle.properties
+ktlint_code_style = intellij_idea

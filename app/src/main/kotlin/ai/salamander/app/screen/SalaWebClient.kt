@@ -1,0 +1,83 @@
+package ai.salamander.app.screen
+
+import android.graphics.Bitmap
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import org.json.JSONObject
+import java.io.ByteArrayInputStream
+
+/** The WebView's client: turns its calls into plain values for [PageRules]. */
+class SalaWebClient(private val rules: PageRules) : WebViewClient() {
+    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+        rules.overrides(request.url.toString(), request.isForMainFrame, request.isRedirect)
+
+    override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+        if (rules.started(url)) return
+        view.stopLoading()
+        rules.overrides(url ?: "", mainFrame = true, redirect = false)
+    }
+
+    override fun onPageCommitVisible(view: WebView, url: String?) =
+        rules.committed(url, view.copyBackForwardList().currentIndex)
+
+    override fun onPageFinished(view: WebView, url: String?) = rules.finished(url, view.title)
+
+    override fun onReceivedHttpError(
+        view: WebView,
+        request: WebResourceRequest,
+        errorResponse: WebResourceResponse,
+    ) {
+        if (!request.isForMainFrame) return
+        rules.httpError(
+            request.url.toString(),
+            errorResponse.statusCode,
+            errorResponse.reasonPhrase,
+        )
+    }
+
+    override fun onReceivedError(
+        view: WebView,
+        request: WebResourceRequest,
+        error: WebResourceError,
+    ) {
+        if (!request.isForMainFrame) return
+        rules.loadError(request.url.toString(), error.errorCode, error.description)
+    }
+
+    override fun shouldInterceptRequest(
+        view: WebView,
+        request: WebResourceRequest,
+    ): WebResourceResponse? {
+        val served = rules.intercept(request.url.toString(), request.url.path) {
+            request.url.getQueryParameter("m")
+        } ?: return null
+        val headers = mapOf("Cache-Control" to "no-store")
+        return WebResourceResponse(
+            served.mime,
+            null,
+            served.code,
+            served.reason,
+            headers,
+            ByteArrayInputStream(served.bytes),
+        )
+    }
+}
+
+/** [PageView] over the real WebView. */
+class WebPageView(private val web: WebView) : PageView {
+    override val url: String? get() = web.url
+    override val historyIndex: Int get() = web.copyBackForwardList().currentIndex
+    override fun historyUrl(index: Int): String? =
+        web.copyBackForwardList().getItemAtIndex(index).url
+    override fun canGoBack() = web.canGoBack()
+    override fun load(url: String) = web.loadUrl(url)
+    override fun stop() = web.stopLoading()
+    override fun goBack() = web.goBack()
+    override fun move(steps: Int) = web.goBackOrForward(steps)
+    override fun replaceLocation(page: String) =
+        web.evaluateJavascript("location.replace(${JSONObject.quote(page)})", null)
+    override fun clearHistory() = web.clearHistory()
+}
