@@ -33,10 +33,12 @@ Android installs an update over an installed copy only when it carries the same 
 
 The `release-unsigned` workflow runs on `main` only. It runs `bash scripts/build.sh --unsigned`, encrypts the APK with [age](https://age-encryption.org) to the signer's public key and uploads it as the artifact `sala-android-unsigned`, so this build needs no signing key.
 
+The two secrets belong to the `signer-inputs` environment, whose deployment branches are limited to `main`.
+
 | Repository setting | Kind | What it holds |
 | --- | --- | --- |
 | `SIGNER_AGE_RECIPIENT` | variable | the signer's age public key; the job is skipped while it is unset |
-| `ANDROID_DEPLOYMENT_PROPERTIES` | secret | the text of `deployment.properties` |
-| `ANDROID_WEB_CLIENT_ID` | secret | the line of `web-client-id` |
+| `ANDROID_DEPLOYMENT_PROPERTIES` | environment secret | the text of `deployment.properties` |
+| `ANDROID_WEB_CLIENT_ID` | environment secret | the line of `web-client-id` |
 
 Encryption hides the file but does not say who made it: anyone can encrypt to a public key. Before signing, the signer takes the artifact only from a push or manual run of this workflow on this repository's `main`.

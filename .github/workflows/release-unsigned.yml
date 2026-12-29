@@ -14,6 +14,8 @@ jobs:
   unsigned-apk:
     if: github.ref == 'refs/heads/main' && vars.SIGNER_AGE_RECIPIENT != ''
     runs-on: ubuntu-latest
+    # the secrets live in this environment, which only main can deploy to, so no other branch's workflow can read them
+    environment: signer-inputs
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
