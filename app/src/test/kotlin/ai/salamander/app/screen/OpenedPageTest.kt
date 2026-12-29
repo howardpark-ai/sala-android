@@ -38,7 +38,8 @@ class OpenedPageTest : WithWords() {
         val opened = OpenedPage(item)
         opened.shown("$app/chat", 0)
         assertNull(opened.index) // the page before it is still on the screen
-        assertFalse(opened.ordinaryBack(item, at = 2, canGoBack = true)) // not known yet: as for the opened page
+        // not known yet: as for the opened page
+        assertFalse(opened.ordinaryBack(item, at = 2, canGoBack = true))
         opened.shown(item, 1)
         opened.shown(item, 2) // a later load of the same address does not move it
         assertEquals(1, opened.index)
