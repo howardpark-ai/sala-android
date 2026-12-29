@@ -67,8 +67,8 @@ android {
         applicationId = "hp.ops.calltest"
         minSdk = 29
         targetSdk = 36
-        versionCode = 31
-        versionName = "0.5.19"
+        versionCode = 32
+        versionName = "0.5.20"
         buildConfigField("String", "WEB_CLIENT_ID", "\"$webClientId\"")
     }
 

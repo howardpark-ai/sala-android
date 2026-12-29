@@ -4,10 +4,7 @@ Newest first.
 The list is partial: it holds the changes that this repository's history, documents and code comments tie to a version.
 This repository's history starts at 0.5.16.
 
-## 0.5.19
-
-- Back from a tapped notification or link no longer walks the pages seen before it.
-
+## 0.5.20: the previous version's code (0.5.18) under a higher number
 ## 0.5.18
 
 - The browser sign-in gets its answer on a verified app link instead of a custom scheme that another app could claim. Where the phone has not verified the link, the sign-in says so and stops.

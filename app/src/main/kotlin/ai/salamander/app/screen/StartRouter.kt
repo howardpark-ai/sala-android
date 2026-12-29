@@ -25,7 +25,7 @@ class StartRouter(
 
     private val target = KeptTarget() // the page a tapped notification or link asked for
     private val cover = TapCover()
-    private var opened: OpenedPage? = null // where a tap or link arrived: Back's floor
+    private var opened: OpenedPage? = null // Back from this page goes to the chat
     private var clearHistoryOnChat = false // Back loaded the chat fresh: nothing to go back to
     private var pendingStart: (() -> Unit)? = null // held until a tap that came with it is known
     private var firstPageFinished = true // false from a start's load until its page finishes
@@ -169,8 +169,7 @@ class StartRouter(
     /** A chat notice over the chat: the page moves to the message, with no load or cover. */
     private fun moveWithinDocument(asked: String) {
         log("tap: the page is on the screen, moving within it")
-        // a tap arrives here too: the pages seen before it are not walked
-        opened = page.url?.let { OpenedPage.shownAt(it, page.historyIndex) }
+        opened = null
         target.drop()
         page.replaceLocation(asked)
     }
@@ -192,42 +191,29 @@ class StartRouter(
 
     /** False when the screen has nothing to go back to. */
     fun back(): Boolean {
-        val from = opened?.takeUnless { screens.signedOutShown } ?: return pageBack()
-        val over = cover.awaits != null || screens.failedShown // the page is not on the screen
-        val index = page.historyIndex
-        val floor = from.index
-        if (!over && floor == null && from.movedOn(page.url, page.canGoBack())) return pageBack()
-        if (!over && floor != null && index != floor) {
-            // above the floor are the page's own entries. By position, not goBack(): the WebView's
-            // may skip an entry the page added before the person touched it
-            if (index > floor) {
-                page.move(-1)
-                return true
-            }
-            opened = null // the page went under the floor by itself
-            return pageBack()
-        }
-        return toChat(over, index)
-    }
-
-    private fun pageBack(): Boolean {
+        if (backToChat()) return true
         if (!page.canGoBack()) return false
         page.goBack()
         return true
     }
 
     /**
-     * Back at the arrival of a tap or link, or while it is still loading or failed: to the chat,
-     * which becomes the floor. False on the chat: what was on the screen before the arrival is not
-     * walked, so Back leaves the app.
+     * Back from a page a tap or link opened: to the chat, also while it is still loading or failed.
+     * False when this is an ordinary Back: nothing was opened that way, the person moved on inside
+     * it or opened a panel on it (OpenedPage), or the chat is already on the screen.
      */
-    private fun toChat(over: Boolean, index: Int): Boolean {
+    private fun backToChat(): Boolean {
+        val from = opened ?: return false
+        if (screens.signedOutShown) return false
+        val over = cover.awaits != null || screens.failedShown // the page is not on the screen
+        val index = page.historyIndex
+        if (!over && from.ordinaryBack(page.url, index, page.canGoBack())) return false
         val chat = (index downTo 0).firstOrNull {
             SalaLogic.isChatPage(page.historyUrl(it), testOrigin)
         }
-        if (!over && chat == index) return false
+        if (!over && chat != null && chat == index) return false
         log("back: to the chat")
-        opened = chat?.let { at -> page.historyUrl(at)?.let { OpenedPage.shownAt(it, at) } }
+        opened = null
         target.drop()
         lowerCover()
         hideFailed()
@@ -284,7 +270,7 @@ class StartRouter(
     /** A link inside the app: Back returns to the page it was on. */
     fun openLinked(url: String) {
         target.keep(url)
-        if (opened?.index == null) opened = null // above a floor, a link is one more entry
+        opened = null
         log("board link tapped")
         page.load(url)
     }
