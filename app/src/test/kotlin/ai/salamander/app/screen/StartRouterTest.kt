@@ -10,9 +10,6 @@ class StartRouterTest {
     private val chat = SalaLogic.START_URL
     private val item = "${SalaLogic.HOME_URL}/?item=${Hosts.BOARDS.first()}/5"
 
-    private val jobs = "${SalaLogic.HOME_URL}/jobs"
-    private val list = "${SalaLogic.HOME_URL}/overview"
-
     private fun Rig.start(
         fresh: Boolean = true,
         testUrl: String? = null,
@@ -150,82 +147,6 @@ class StartRouterTest {
         rig.arrive("$chat/x")
         assertTrue(rig.router.back())
         assertEquals(listOf("goBack"), rig.page.calls)
-    }
-
-    /** The chat, a tab the person moved to, then a tap on an item while the app runs. */
-    private fun Rig.tapOverOlderPages() {
-        signedIn()
-        router.start(true, { null }, null, null, null)
-        arrive(chat)
-        page.arrive(jobs)
-        router.tapped(item)
-        arrive(item)
-        page.calls.clear()
-    }
-
-    @Test
-    fun backFromATappedPageEndsAtTheChatAndWalksNothingOlder() {
-        val rig = Rig()
-        rig.tapOverOlderPages()
-        rig.page.history.add(0, jobs) // an entry under the chat: an earlier visit
-        rig.page.historyIndex++
-        rig.router.restore(null, item, rig.page.historyIndex)
-        assertTrue(rig.router.back())
-        assertEquals(listOf("stop", "move -2"), rig.page.calls)
-        assertFalse(rig.router.back())
-    }
-
-    /** A page that keeps its own Back stack puts the chat and the list at and over the arrival. */
-    @Test
-    fun backWalksThePagesOwnEntriesAboveTheArrivalThenLeaves() {
-        val rig = Rig()
-        rig.tapOverOlderPages()
-        rig.page.history[rig.page.historyIndex] = chat // replaced by the page, then pushed over
-        rig.page.arrive(list)
-        rig.page.arrive(item)
-        assertTrue(rig.router.back())
-        assertEquals(list, rig.page.url)
-        assertTrue(rig.router.back())
-        assertEquals(chat, rig.page.url)
-        assertFalse(rig.router.back())
-        assertEquals(listOf("move -1", "move -1"), rig.page.calls)
-    }
-
-    @Test
-    fun aBoardLinkFromATappedPageComesBackToItAndThenTheChat() {
-        val rig = Rig()
-        rig.tapOverOlderPages()
-        rig.router.openLinked(list)
-        rig.arrive(list)
-        assertTrue(rig.router.back())
-        assertEquals(item, rig.page.url)
-        assertTrue(rig.router.back())
-        assertEquals(chat, rig.page.url)
-        assertFalse(rig.router.back())
-    }
-
-    @Test
-    fun aChatNoticeOnTheChatWalksNothingOlder() {
-        val rig = Rig()
-        rig.signedIn()
-        rig.start()
-        rig.arrive(chat)
-        rig.page.arrive(jobs)
-        rig.page.arrive(chat)
-        rig.router.tapped("$chat#m=1")
-        assertFalse(rig.router.back())
-    }
-
-    @Test
-    fun aChatNoticeOnTheChatMovesAnEarlierFloorUp() {
-        val rig = Rig()
-        rig.tapOverOlderPages()
-        assertTrue(rig.router.back())
-        rig.router.finished(chat)
-        rig.page.arrive(jobs)
-        rig.page.arrive(chat)
-        rig.router.tapped("$chat#m=1")
-        assertFalse(rig.router.back())
     }
 
     @Test

@@ -468,9 +468,9 @@ class TapCover {
     fun lower() { awaits = null }
 }
 
-/** The page a tap or link opened: where Back's walk through the history ends (StartRouter.back). */
+/** The page a tap or link opened, and where Back goes from it. */
 class OpenedPage(val page: String) {
-    /** The history index [page] loaded at, the floor of Back; null until it is on the screen. */
+    /** The history index [page] loaded at, null until it is on the screen. */
     var index: Int? = null
         private set
 
@@ -479,12 +479,10 @@ class OpenedPage(val page: String) {
         if (index == null && SalaLogic.samePage(url, page)) index = at
     }
 
-    /** True when another page is on the screen before [page] ever showed, with a way back. */
-    fun movedOn(url: String?, canGoBack: Boolean): Boolean =
-        canGoBack && !SalaLogic.samePage(url, page)
-
-    companion object {
-        /** The floor at a page already in the history. */
-        fun shownAt(url: String, at: Int): OpenedPage = OpenedPage(url).apply { shown(url, at) }
-    }
+    /**
+     * True when Back is the WebView's own, so it does not go to the chat: the person moved on from the page, or something was opened on it that added
+     * an entry above [index], such as a side panel or a board item, which keeps the page's address.
+     */
+    fun ordinaryBack(url: String?, at: Int, canGoBack: Boolean): Boolean =
+        canGoBack && (!SalaLogic.samePage(url, page) || index?.let { at > it } == true)
 }
