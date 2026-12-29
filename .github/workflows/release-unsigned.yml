@@ -1,0 +1,58 @@
+# Builds the release APK without a signing key and uploads it encrypted to the signer's public key (docs/build.md).
+# No pull_request trigger: this workflow reads secrets, and only main is built.
+name: release-unsigned
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unsigned-apk:
+    if: github.ref == 'refs/heads/main' && vars.SIGNER_AGE_RECIPIENT != ''
+    runs-on: ubuntu-latest
+    # the secrets live in this environment, which only main can deploy to, so no other branch's workflow can read them
+    environment: signer-inputs
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Install the Android SDK packages and age
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          sdkmanager=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          yes | "$sdkmanager" --licenses > /dev/null
+          "$sdkmanager" --install platform-tools 'platforms;android-37.0' 'build-tools;36.0.0' > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y age > /dev/null
+      - name: Build the unsigned release APK
+        env:
+          DEPLOYMENT_PROPERTIES: ${{ secrets.ANDROID_DEPLOYMENT_PROPERTIES }}
+          WEB_CLIENT_ID: ${{ secrets.ANDROID_WEB_CLIENT_ID }}
+        run: |
+          [ -n "$DEPLOYMENT_PROPERTIES" ] || { echo "the secret ANDROID_DEPLOYMENT_PROPERTIES is not set" >&2; exit 1; }
+          [ -n "$WEB_CLIENT_ID" ] || { echo "the secret ANDROID_WEB_CLIENT_ID is not set" >&2; exit 1; }
+          export CALLTEST_SIGNING_DIR="$RUNNER_TEMP/build-inputs"
+          mkdir -m 700 "$CALLTEST_SIGNING_DIR"
+          trap 'rm -rf -- "$CALLTEST_SIGNING_DIR"' EXIT
+          printf '%s\n' "$DEPLOYMENT_PROPERTIES" > "$CALLTEST_SIGNING_DIR/deployment.properties"
+          printf '%s\n' "$WEB_CLIENT_ID" > "$CALLTEST_SIGNING_DIR/web-client-id"
+          # this log is public, and GitHub masks a secret only as whole lines: mask the domain and the board names too
+          sed -nE 's/^[[:space:]]*(domain|boards)[[:space:]]*[=:]//p' "$CALLTEST_SIGNING_DIR/deployment.properties" |
+            tr ', \r' '\n\n\n' | sed '/^$/d;s/^/::add-mask::/'
+          bash scripts/build.sh --unsigned
+      - name: Encrypt to the signer's public key
+        env:
+          RECIPIENT: ${{ vars.SIGNER_AGE_RECIPIENT }}
+        run: age --encrypt --recipient "$RECIPIENT" --output out/sala-android-unsigned.apk.age out/sala-android-unsigned.apk
+      - name: Upload the encrypted APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sala-android-unsigned
+          path: out/sala-android-unsigned.apk.age
+          retention-days: 14
+          if-no-files-found: error
