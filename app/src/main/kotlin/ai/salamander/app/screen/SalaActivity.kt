@@ -227,13 +227,17 @@ class SalaActivity :
         override fun handleOnBackPressed() {
             if (SalaLogic.panelBackConsumed(views.menuOpen)) {
                 views.menuOpen = false
-            } else if (!router.back()) {
-                // nothing of the screen's own to go back to: what Android does without this
-                isEnabled = false
-                onBackPressedDispatcher.onBackPressed()
-                isEnabled = true
+            } else {
+                router.back(::leave)
             }
         }
+    }
+
+    /** Nothing of the screen's own to go back to: what Android does with Back without this. */
+    private fun leave() {
+        back.isEnabled = false
+        onBackPressedDispatcher.onBackPressed()
+        back.isEnabled = true
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
