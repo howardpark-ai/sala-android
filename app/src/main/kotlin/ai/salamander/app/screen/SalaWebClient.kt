@@ -1,5 +1,6 @@
 package ai.salamander.app.screen
 
+import ai.salamander.app.files.AndroidChooser
 import android.graphics.Bitmap
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -10,12 +11,20 @@ import org.json.JSONObject
 import java.io.ByteArrayInputStream
 
 /** The WebView's client: turns its calls into plain values for [PageRules]. */
-class SalaWebClient(private val rules: PageRules) : WebViewClient() {
+class SalaWebClient(
+    private val rules: PageRules,
+    private val chooser: AndroidChooser,
+    private val photos: PhotoDelivery,
+) : WebViewClient() {
     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
         rules.overrides(request.url.toString(), request.isForMainFrame, request.isRedirect)
 
     override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
-        if (rules.started(url)) return
+        if (rules.started(url)) {
+            photos.loading = true
+            chooser.inputGone()
+            return
+        }
         view.stopLoading()
         rules.overrides(url ?: "", mainFrame = true, redirect = false)
     }
@@ -23,7 +32,10 @@ class SalaWebClient(private val rules: PageRules) : WebViewClient() {
     override fun onPageCommitVisible(view: WebView, url: String?) =
         rules.committed(url, view.copyBackForwardList().currentIndex)
 
-    override fun onPageFinished(view: WebView, url: String?) = rules.finished(url, view.title)
+    override fun onPageFinished(view: WebView, url: String?) {
+        photos.loading = false
+        rules.finished(url, view.title)
+    }
 
     override fun onReceivedHttpError(
         view: WebView,
@@ -51,9 +63,11 @@ class SalaWebClient(private val rules: PageRules) : WebViewClient() {
         view: WebView,
         request: WebResourceRequest,
     ): WebResourceResponse? {
-        val served = rules.intercept(request.url.toString(), request.url.path) {
-            request.url.getQueryParameter("m")
-        } ?: return null
+        val url = request.url.toString()
+        val path = request.url.path
+        val served = photos.serve(url, path)
+            ?: rules.intercept(url, path) { request.url.getQueryParameter("m") }
+            ?: return null
         val headers = mapOf("Cache-Control" to "no-store")
         return WebResourceResponse(
             served.mime,

@@ -57,6 +57,13 @@ The composer's paperclip opens Android's file picker (`FileAttachController.kt` 
 
 An input that takes any file or any image (both of the composer's) gets a chooser that also offers the phone's camera app, for one photo at a time; there is no video recording. The camera writes into the app's cache (`camera/`, shared through the FileProvider). A canceled or unused file is deleted at once, and a photo handed to the page is deleted after a day, at the next start or chooser. The app declares no `CAMERA` permission: the intent does not need it, and declaring it would require a runtime grant.
 
+**A screen closed under the camera:** Android may close the app's screen or its process while the camera is open, and the page that asked for the file is then gone. The open chooser is therefore written down (preference file `file_chooser`, `KeptChooser.kt`) with the chat it was opened in: the origin, the machine and the session's name.
+
+- A photo the camera answered with is put into the composer's own file input, only while the composer of that chat is on the screen (`PhotoDelivery.kt`), and the status line says it is being attached. While another chat is shown it waits; after a minute the app says it is waiting. It is kept and tried again at every start, for a day.
+- A chooser with no answer is not attached: on a screen Android did not bring back, whatever the camera wrote is deleted.
+- Each lost case says so in words: a chat that could not be told, a missing or empty file, a day gone by, a pick other than the camera's for a page that is gone. If no composer shows within a minute, Android shows the words itself.
+- A log out or a change of account deletes the photos and the record.
+
 **Photo picker (0.3.1):** an input whose `accept` holds only `image/*` and/or `video/*` (the composer's "Photos and videos") opens Android's photo picker (a grid of the phone's photos and videos, Google Photos among its sources) through the `PickVisualMedia` / `PickMultipleVisualMedia` contracts of `androidx.activity`, with no camera. Any other `accept` (none, `*/*`, `.pdf`, `image/png`, a mix) keeps the documents chooser with the camera. If the picker cannot open, the documents chooser opens instead. The rule is `FileChooserLogic.photoPickerMedia`.
 
 The probe bar logs `file chooser: opened (...)` (`opened (photo picker, image+video, multiple)` for the picker; `photo picker could not open (...)` before the fallback), then `file chooser: N file(s) picked` (0 when canceled) or `file chooser: could not open (...)`.

@@ -52,11 +52,15 @@ class PreferenceCallSiteTest : WithWords() {
 
     @Test fun eachStoreOpensItsOwnFile() {
         assertEquals(
-            setOf(listOf("signInStore", "BROWSER_SIGNIN"), listOf("signedOutStore", "APP_STATE")),
+            setOf(
+                listOf("signInStore", "BROWSER_SIGNIN"),
+                listOf("signedOutStore", "APP_STATE"),
+                listOf("chooserStore", "FILE_CHOOSER"),
+            ),
             found("""va[lr] (\w+) = PrefsKeyValue\([^,]+, Prefs\.(\w+)\)""").toSet(),
         )
         // nothing builds a store in any other shape
-        assertEquals(2, found("""(?<!class )PrefsKeyValue\(""").size)
+        assertEquals(3, found("""(?<!class )PrefsKeyValue\(""").size)
     }
 
     @Test fun eachRecordIsReadAndWrittenInItsOwnStore() {

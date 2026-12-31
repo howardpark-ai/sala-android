@@ -15,6 +15,9 @@ interface ChooserDevice {
     fun share(file: File): String
 
     fun openPicker(request: Int, media: PhotoMedia, multiple: Boolean)
+
+    /** The name the answer to [request] comes back under, also to a later screen. */
+    fun key(request: Int): String
 }
 
 /** The page's `<input type=file>` (rules in [FileChooserLogic]). Main thread only. */
@@ -22,10 +25,13 @@ class FileAttachController(
     private val device: ChooserDevice,
     private val ownPackage: String,
     private val log: (String) -> Unit,
+    private val kept: KeptChooser,
+    private val stranded: Stranded,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val chooser = PendingChooser<List<String>>()
     private var pendingPhoto: Photo? = null // where the camera of the latest chooser writes
+    private var page: ((List<String>?) -> Unit)? = null // the input that waits, while it exists
 
     fun deleteStale() = CameraPhotos.deleteStale(device.photoFolder(), now())
 
@@ -43,11 +49,10 @@ class FileAttachController(
         val media = FileChooserLogic.photoPickerMedia(accept)
         if (media != null && openPicker(reply, media, multiple)) return
         val photo = if (FileChooserLogic.offersCamera(accept)) newPhoto() else null
-        val request = chooser.open { picked ->
-            if (photo != null && picked?.contains(photo.uri) != true) photo.file.delete()
-            reply(picked)
-        }
+        val request = chooser.open { picked -> settle(photo, picked) }
+        page = reply
         pendingPhoto = photo
+        kept.keep(request, photo)
         try {
             val types = FileChooserLogic.mimeTypes(accept)
             documents(request, types, photo)
@@ -68,9 +73,10 @@ class FileAttachController(
         media: PhotoMedia,
         multiple: Boolean,
     ): Boolean {
-        var abandoned = false
-        val request = chooser.open { picked -> if (!abandoned) reply(picked) }
+        val request = chooser.open { picked -> settle(null, picked) }
+        page = reply
         pendingPhoto = null
+        kept.keep(request, null)
         val count = if (multiple) "multiple" else "single"
         val what = "${media.name.lowercase().replace("_and_", "+")}, $count"
         return try {
@@ -80,7 +86,7 @@ class FileAttachController(
         } catch (e: Exception) {
             val why = e.javaClass.simpleName
             log("file chooser: photo picker could not open ($why), using the documents chooser")
-            abandoned = true
+            page = null // the documents chooser answers this input instead
             chooser.cancel()
             false
         }
@@ -101,8 +107,25 @@ class FileAttachController(
         val picked = FileChooserLogic.answer(ok, photo?.uri, bytes, data, clip, ownPackage)
         if (chooser.finish(request, picked.ifEmpty { null })) {
             log("file chooser: ${picked.size} file(s) picked")
+            if (ok && picked.isEmpty()) stranded.notAttached()
         }
     }
 
-    fun cancel() = chooser.cancel()
+    /**
+     * The input that asked is going, with its page or its screen, while the chooser may still be
+     * up: its callback is answered empty, and [KeptChooser] takes the answer.
+     */
+    fun inputGone() {
+        val waiting = page ?: return
+        page = null
+        waiting(null)
+    }
+
+    private fun settle(photo: Photo?, picked: List<String>?) {
+        val waiting = page ?: return kept.stray(photo, picked.orEmpty())
+        page = null
+        if (photo != null && picked?.contains(photo.uri) != true) photo.file.delete()
+        kept.clear()
+        waiting(picked)
+    }
 }

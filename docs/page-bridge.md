@@ -63,3 +63,14 @@ first checks that the WebView's main frame is on the sala origin.
 - `update` is one of `none`, `checking`, `available`, `downloading`, `verifying`, `permission`, `installing`, `failed`.
 - `percent` is 0 to 100 while downloading, else -1.
 - `text` and `action` are the app's own lines, to show as they are.
+
+## A photo the app puts into the composer
+
+When the page that asked for a camera photo is gone ([Attaching files](sala-screen.md#attaching-files)), the app reaches the new page through these, so the page keeps them:
+
+- `#file-input`, the composer's any-file input: the app sets its files and fires `change`.
+- The `.compose-row` around it, laid out while the composer is on the screen.
+- `SalaHost.now` and `SalaHost.nowName`, the shown chat's machine and session; `nowName` is empty until a session is chosen. They must name the same chat again after a reload, or the photo keeps waiting.
+- `#send-status`, the composer's status line.
+
+The app's part ends when `change` is fired. The upload after it, holding Send while it runs, and keeping the chip across a reload or a closed app are the page's part: without them a photo already handed over can still be lost.
