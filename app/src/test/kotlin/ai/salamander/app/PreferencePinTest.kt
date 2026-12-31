@@ -35,8 +35,24 @@ class PreferencePinTest : WithWords() {
 
     @Test fun everyFileName() {
         assertEquals(
-            listOf("browser_signin", "app_state", "app_update", "sala-push", "sala-push-wish", "signin_pending"),
-            listOf(Prefs.BROWSER_SIGNIN, Prefs.APP_STATE, Prefs.APP_UPDATE, Prefs.PUSH, Prefs.PUSH_WISH, Prefs.RETIRED_SIGNIN_PENDING),
+            listOf(
+                "browser_signin",
+                "app_state",
+                "file_chooser",
+                "app_update",
+                "sala-push",
+                "sala-push-wish",
+                "signin_pending",
+            ),
+            listOf(
+                Prefs.BROWSER_SIGNIN,
+                Prefs.APP_STATE,
+                Prefs.FILE_CHOOSER,
+                Prefs.APP_UPDATE,
+                Prefs.PUSH,
+                Prefs.PUSH_WISH,
+                Prefs.RETIRED_SIGNIN_PENDING,
+            ),
         )
     }
 

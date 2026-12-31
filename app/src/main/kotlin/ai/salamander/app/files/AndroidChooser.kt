@@ -1,5 +1,6 @@
 package ai.salamander.app.files
 
+import ai.salamander.app.signin.BrowserSignIn
 import android.app.Activity
 import android.content.ClipData
 import android.content.Intent
@@ -17,16 +18,30 @@ import java.io.File
 import java.util.UUID
 
 /** [ChooserDevice] over the activity result registry: the photo picker, documents and camera. */
-class AndroidChooser(private val activity: ComponentActivity, log: (String) -> Unit) :
-    ChooserDevice {
-    private val controller = FileAttachController(this, activity.packageName, log)
+class AndroidChooser(
+    private val activity: ComponentActivity,
+    log: (String) -> Unit,
+    kept: BrowserSignIn.KeyValue,
+    stranded: Stranded,
+) : ChooserDevice {
+    /** Takes the answers no input does, and drops them at a sign-out. */
+    val record = KeptChooser(this, activity.packageName, kept, stranded, log)
+    private val controller =
+        FileAttachController(this, activity.packageName, log, record, stranded)
 
-    // a key of this screen's own, so a result left from an earlier process matches nothing
+    // a key of this screen's own, so a result meets only the chooser it was opened for
     private val session = UUID.randomUUID().toString()
 
-    fun deleteStale() = controller.deleteStale()
+    /** Call once in onCreate: takes up the chooser an earlier screen left open. */
+    fun resume(restored: Boolean) {
+        controller.deleteStale()
+        val key = record.resume(restored) ?: return
+        register(key, record::restoredResult)
+    }
 
-    fun cancel() = controller.cancel()
+    fun inputGone() = controller.inputGone()
+
+    override fun key(request: Int) = "file-chooser-$session-$request"
 
     fun open(callback: ValueCallback<Array<Uri>>, params: WebChromeClient.FileChooserParams) {
         val multiple = params.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE
@@ -76,9 +91,18 @@ class AndroidChooser(private val activity: ComponentActivity, log: (String) -> U
 
     // one registration per request: its answer carries the request it was opened for
     private fun launch(request: Int, intent: Intent) {
+        register(key(request)) { ok, data, clip -> controller.result(request, ok, data, clip) }
+            .launch(intent)
+    }
+
+    // an answer already waiting under [key] is delivered during the registration itself
+    private fun register(
+        key: String,
+        answer: (ok: Boolean, data: String?, clip: List<String?>) -> Unit,
+    ): ActivityResultLauncher<Intent> {
         var launcher: ActivityResultLauncher<Intent>? = null
-        launcher = activity.activityResultRegistry.register(
-            "file-chooser-$session-$request",
+        val registered = activity.activityResultRegistry.register(
+            key,
             ActivityResultContracts.StartActivityForResult(),
         ) { result: ActivityResult ->
             launcher?.unregister()
@@ -89,9 +113,10 @@ class AndroidChooser(private val activity: ComponentActivity, log: (String) -> U
                 List(clip.itemCount) { clip.getItemAt(it).uri?.toString() }
             }
             val ok = result.resultCode == Activity.RESULT_OK
-            controller.result(request, ok, result.data?.dataString, uris)
+            answer(ok, result.data?.dataString, uris)
         }
-        launcher.launch(intent)
+        launcher = registered
+        return registered
     }
 
     // No CAMERA permission: the camera app takes the picture. An app that declares it must hold

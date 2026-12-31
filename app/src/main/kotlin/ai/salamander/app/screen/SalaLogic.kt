@@ -243,7 +243,7 @@ object SalaLogic {
         return Triple(url.substring(0, sep).lowercase(), host.ifEmpty { null }, path)
     }
 
-    private val ORIGINS_JS = Hosts.SALA_HOSTS.joinToString(",", "[", "]") { "\"https://$it\"" }
+    internal val ORIGINS_JS = Hosts.SALA_HOSTS.joinToString(",", "[", "]") { "\"https://$it\"" }
 
     /** True for an address on a sala origin itself (https, one of [Hosts.SALA_HOSTS], default port). */
     fun isSalaOrigin(url: String?): Boolean {

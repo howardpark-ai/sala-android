@@ -17,6 +17,7 @@ fun configureSalaWeb(
     appVersion: String?,
     rules: PageRules,
     chooser: AndroidChooser,
+    photos: PhotoDelivery,
 ): String {
     web.settings.apply {
         javaScriptEnabled = true
@@ -32,7 +33,7 @@ fun configureSalaWeb(
         setAcceptCookie(true)
         setAcceptThirdPartyCookies(web, true)
     }
-    web.webViewClient = SalaWebClient(rules)
+    web.webViewClient = SalaWebClient(rules, chooser, photos)
     web.webChromeClient = object : WebChromeClient() {
         override fun onReceivedTitle(view: WebView, t: String?) = rules.titled(t)
 

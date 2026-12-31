@@ -2,11 +2,13 @@ package ai.salamander.app.screen
 
 import ai.salamander.app.Prefs
 import ai.salamander.app.PrefsKeyValue
+import ai.salamander.app.R
 import ai.salamander.app.core.Logs
 import ai.salamander.app.files.AndroidChooser
 import ai.salamander.app.push.closeHandledNotices
 import ai.salamander.app.signin.AndroidSignInDevice
 import ai.salamander.app.signin.BrowserSignIn
+import ai.salamander.app.signin.ForgettingDevice
 import ai.salamander.app.signin.SignInController
 import ai.salamander.app.update.AppUpdate
 import ai.salamander.app.update.ScreenUpdates
@@ -22,6 +24,7 @@ import android.os.Looper
 import android.util.Log
 import android.view.WindowManager
 import android.webkit.CookieManager
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import java.util.concurrent.Executors
@@ -57,6 +60,8 @@ class SalaActivity :
     private lateinit var reporter: ErrorReporter
     private lateinit var bridge: AndroidBridgeHost
     private lateinit var chooser: AndroidChooser
+    private lateinit var photos: PhotoDelivery
+    private val chooserStore = PrefsKeyValue(this, Prefs.FILE_CHOOSER)
     private lateinit var updates: ScreenUpdates
 
     @Volatile private var onScreen = false // Android's install question is a window over this one
@@ -100,11 +105,11 @@ class SalaActivity :
         web.addJavascriptInterface(updates.bridge { router.pageUrl }, UpdateBridge.NAME)
         probe.render()
         deleteSharedPreferences(Prefs.RETIRED_SIGNIN_PENDING)
-        chooser.deleteStale()
         reporter.sendPending(signIn.hasSession())
         val how = if (savedInstanceState == null) "fresh" else "restored"
         val cookie = if (signIn.hasSession()) "yes" else "no"
         probe.event("created ($how), session cookie: $cookie")
+        chooser.resume(savedInstanceState != null)
         router.begin(savedInstanceState, intent, web, main, testUrl) { onRedirectIntent(intent) }
     }
 
@@ -132,7 +137,7 @@ class SalaActivity :
             signIn.onAuthResult(code, url)
         }
         signIn = SignInController(
-            device,
+            ForgettingDevice(device) { chooser.record.forget() },
             views,
             router,
             later,
@@ -142,7 +147,22 @@ class SalaActivity :
             signedOutStore,
         )
         bridge = AndroidBridgeHost(this, log)
-        chooser = AndroidChooser(this, log)
+        photos = PhotoDelivery(
+            page = ComposerPage(
+                url = { web.url },
+                testOrigin = { router.testOrigin },
+                evaluate = { script, answer -> web.evaluateJavascript(script) { answer(it) } },
+            ),
+            later = later,
+            words = PhotoWords(
+                notAttached = getString(R.string.not_attached),
+                attaching = getString(R.string.attaching_photo),
+                waiting = getString(R.string.photo_waiting),
+            ),
+            aloud = { Toast.makeText(this, it, Toast.LENGTH_LONG).show() },
+            log = log,
+        )
+        chooser = AndroidChooser(this, log, chooserStore, photos)
     }
 
     private val errorStore by lazy { AppErrorReport.Store(filesDir) }
@@ -165,7 +185,7 @@ class SalaActivity :
             },
             onMain = { task -> main.post(task) },
         )
-        probe.version = configureSalaWeb(web, appVersionName(), rules, chooser)
+        probe.version = configureSalaWeb(web, appVersionName(), rules, chooser, photos)
     }
 
     private fun appVersionName(): String? =
@@ -227,13 +247,17 @@ class SalaActivity :
         override fun handleOnBackPressed() {
             if (SalaLogic.panelBackConsumed(views.menuOpen)) {
                 views.menuOpen = false
-            } else if (!router.back()) {
-                // nothing of the screen's own to go back to: what Android does without this
-                isEnabled = false
-                onBackPressedDispatcher.onBackPressed()
-                isEnabled = true
+            } else {
+                router.back(::leave)
             }
         }
+    }
+
+    /** Nothing of the screen's own to go back to: what Android does with Back without this. */
+    private fun leave() {
+        back.isEnabled = false
+        onBackPressedDispatcher.onBackPressed()
+        back.isEnabled = true
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -247,7 +271,7 @@ class SalaActivity :
         updates.updater.close()
         worker.shutdownNow()
         main.removeCallbacksAndMessages(null)
-        chooser.cancel() // before the WebView goes: its callback must still be answered
+        chooser.inputGone() // before the WebView goes: its callback must still be answered
         web.destroy()
         super.onDestroy()
     }

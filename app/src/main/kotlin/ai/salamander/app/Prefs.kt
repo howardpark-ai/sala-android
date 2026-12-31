@@ -12,6 +12,8 @@ internal object Prefs {
     const val BROWSER_SIGNIN = "browser_signin"
     /** The signed-out flag. */
     const val APP_STATE = "app_state"
+    /** The file chooser that is open, so a photo outlives a closed screen. */
+    const val FILE_CHOOSER = "file_chooser"
     /** The kept download and the times of [AppUpdater]. */
     const val APP_UPDATE = "app_update"
     const val PUSH = "sala-push"
